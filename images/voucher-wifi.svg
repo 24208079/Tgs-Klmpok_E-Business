@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" fill="none">
+  <rect width="320" height="220" rx="16" fill="#ECFDF5"/>
+  <circle cx="160" cy="110" r="76" fill="#D1FAE5"/>
+  <rect x="82" y="64" width="156" height="92" rx="12" fill="#176B45" stroke="#064E3B" stroke-width="4"/>
+  <path d="M132 104C147 90 173 90 188 104" stroke="#A7F3D0" stroke-width="5" stroke-linecap="round"/>
+  <path d="M144 118C153 110 167 110 176 118" stroke="#A7F3D0" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="160" cy="132" r="5" fill="#FFFFFF"/>
+  <text x="160" y="84" text-anchor="middle" fill="#D1FAE5" font-family="Arial, sans-serif" font-size="11" font-weight="bold">WIFI KOPERASI</text>
+</svg>
