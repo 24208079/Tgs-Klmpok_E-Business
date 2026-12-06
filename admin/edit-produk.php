@@ -1,7 +1,6 @@
 <?php
 require_once __DIR__ . '/../includes/init.php';
-$pageTitle = 'Edit Produk';
-require_once __DIR__ . '/../includes/admin-header.php';
+require_admin();
 
 $id = (int) ($_GET['id'] ?? 0);
 $stmt = $pdo->prepare("SELECT * FROM products WHERE id = ? LIMIT 1");
@@ -15,6 +14,9 @@ if (!$produk) {
 }
 
 $categories = $pdo->query("SELECT * FROM categories ORDER BY nama_kategori ASC")->fetchAll();
+
+$pageTitle = 'Edit Produk';
+require_once __DIR__ . '/../includes/admin-header.php';
 ?>
 
 <p style="margin-top:0;"><a href="produk.php">&larr; Kembali ke Manajemen Produk</a></p>
@@ -29,7 +31,7 @@ $categories = $pdo->query("SELECT * FROM categories ORDER BY nama_kategori ASC")
 
         <div class="form-group">
             <label for="nama_produk">Nama Produk</label>
-            <input type="text" id="nama_produk" name="nama_produk" class="form-control" value="<?= e($produk['nama_produk']) ?>" required>
+            <input type="text" id="nama_produk" name="nama_produk" class="form-control" maxlength="150" value="<?= e($produk['nama_produk']) ?>" required>
         </div>
 
         <div class="grid-2">

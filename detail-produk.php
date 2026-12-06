@@ -33,7 +33,7 @@ $stmtRelated = $pdo->prepare("
 $stmtRelated->execute([$id, $produk['category_id']]);
 $related = $stmtRelated->fetchAll();
 
-$pageTitle = $produk['nama_produk'] . ' - Koperasi SMKS Kristen 1 Tomohon';
+$pageTitle = $produk['nama_produk'] . ' - Koperasi ' . APP_SCHOOL_NAME;
 require_once __DIR__ . '/includes/header.php';
 ?>
 
@@ -58,7 +58,7 @@ require_once __DIR__ . '/includes/header.php';
         </p>
 
         <p style="color:var(--muted);margin-bottom:22px;">
-            <?= nl2br(e($produk['deskripsi'] ?: 'Produk koperasi sekolah SMKS Kristen 1 Tomohon dengan harga terjangkau untuk siswa, guru, dan perangkat sekolah.')) ?>
+            <?= nl2br(e($produk['deskripsi'] ?: ('Produk koperasi sekolah ' . APP_SCHOOL_NAME . ' dengan harga terjangkau untuk siswa, guru, dan perangkat sekolah.'))) ?>
         </p>
 
         <?php if ($stok > 0): ?>

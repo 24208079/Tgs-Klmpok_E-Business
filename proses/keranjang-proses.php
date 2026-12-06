@@ -8,12 +8,87 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 verify_csrf();
 
-$action = $_POST['action'] ?? '';
-$redirect = $_POST['redirect'] ?? '../keranjang.php';
-// Batasi redirect internal agar aman
-if (str_contains($redirect, '://') || str_starts_with($redirect, '//')) {
-    $redirect = '../keranjang.php';
+function sanitize_cart_redirect(string $redirect): string
+{
+    $fallback = '../keranjang.php';
+    $redirect = trim($redirect);
+    if ($redirect === '') {
+        return $fallback;
+    }
+
+    if (
+        str_contains($redirect, "\r") ||
+        str_contains($redirect, "\n") ||
+        str_contains($redirect, "\0") ||
+        str_contains($redirect, '://') ||
+        str_contains($redirect, '//') ||
+        str_contains($redirect, '\\') ||
+        str_contains($redirect, '#')
+    ) {
+        return $fallback;
+    }
+
+    $parts = explode('?', $redirect, 2);
+    $rawPath = $parts[0];
+    $query = $parts[1] ?? '';
+
+    $allowedPages = ['index.php', 'produk.php', 'keranjang.php', 'detail-produk.php'];
+    $page = str_starts_with($rawPath, '../') ? substr($rawPath, 3) : $rawPath;
+
+    if (!in_array($page, $allowedPages, true)) {
+        return $fallback;
+    }
+
+    $normalizedPath = '../' . $page;
+    if ($query === '') {
+        return $normalizedPath;
+    }
+
+    parse_str($query, $params);
+    if (empty($params)) {
+        return $fallback;
+    }
+
+    if ($page === 'detail-produk.php') {
+        if (
+            count($params) !== 1 ||
+            !isset($params['id']) ||
+            !is_string($params['id']) ||
+            !ctype_digit($params['id']) ||
+            (int) $params['id'] <= 0
+        ) {
+            return $fallback;
+        }
+        return $normalizedPath . '?id=' . (int) $params['id'];
+    }
+
+    if ($page === 'produk.php') {
+        $allowedFilterKeys = ['q', 'kategori', 'stok'];
+        $cleanParams = [];
+        foreach ($params as $key => $val) {
+            if (!in_array($key, $allowedFilterKeys, true) || !is_string($val)) {
+                return $fallback;
+            }
+            if (preg_match('/[\r\n\0]/', $val)) {
+                return $fallback;
+            }
+            if ($key === 'kategori' && $val !== '' && !ctype_digit($val)) {
+                return $fallback;
+            }
+            if ($key === 'stok' && !in_array($val, ['', 'semua', 'tersedia', 'menipis'], true)) {
+                return $fallback;
+            }
+            $cleanParams[$key] = $val;
+        }
+        return $normalizedPath . '?' . http_build_query($cleanParams);
+    }
+
+    return $fallback;
 }
+
+$action = $_POST['action'] ?? '';
+$rawRedirect = is_string($_POST['redirect'] ?? null) ? $_POST['redirect'] : '../keranjang.php';
+$redirect = sanitize_cart_redirect($rawRedirect);
 
 if (!isset($_SESSION['cart']) || !is_array($_SESSION['cart'])) {
     $_SESSION['cart'] = [];

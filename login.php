@@ -6,7 +6,7 @@ if (is_logged_in()) {
     exit;
 }
 
-$pageTitle = 'Masuk - Koperasi Sekolah SMKS Kristen 1 Tomohon';
+$pageTitle = 'Masuk - Koperasi Sekolah ' . APP_SCHOOL_NAME;
 require_once __DIR__ . '/includes/header.php';
 ?>
 

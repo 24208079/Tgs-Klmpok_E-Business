@@ -1,11 +1,21 @@
 <?php
+if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) {
+    http_response_code(403);
+    exit('Akses langsung ditolak.');
+}
+
 date_default_timezone_set('Asia/Makassar');
+
+if (!defined('APP_SCHOOL_NAME')) {
+    define('APP_SCHOOL_NAME', 'SMKS Kristen 1 Tomohon');
+}
 
 if (session_status() === PHP_SESSION_NONE) {
     ini_set('session.use_strict_mode', '1');
     session_set_cookie_params([
         'httponly' => true,
         'samesite' => 'Lax',
+        'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off'),
     ]);
     session_start();
 }
@@ -137,8 +147,8 @@ function cart_count(): int
 
 function product_image_url(?string $gambar, string $namaProduk = ''): string
 {
-    $gambar = trim((string) $gambar);
-    if ($gambar !== '') {
+    $gambar = basename(trim((string) $gambar));
+    if ($gambar !== '' && $gambar !== '.' && $gambar !== '..') {
         $candidate = __DIR__ . '/../images/' . $gambar;
         if (is_file($candidate)) {
             return BASE_URL . '/images/' . rawurlencode($gambar);
@@ -194,7 +204,8 @@ function sync_order_and_payment(
     PDO $pdo,
     int $orderId,
     string $targetOrderStatus,
-    string $targetPaymentStatus
+    string $targetPaymentStatus,
+    bool $onlyFromPending = false
 ): array {
     $allowedOrder = ['menunggu', 'diproses', 'selesai', 'dibatalkan'];
     $allowedPayment = ['menunggu', 'berhasil', 'gagal'];
@@ -243,6 +254,12 @@ function sync_order_and_payment(
         }
 
         $currentPaymentStatus = $payment['status'];
+        if ($onlyFromPending && !($currentPaymentStatus === 'menunggu' && $order['status'] !== 'dibatalkan')) {
+            if ($ownTx) {
+                $pdo->rollBack();
+            }
+            return ['ok' => false, 'message' => 'Status pembayaran pesanan ini sudah diproses sebelumnya.'];
+        }
         $kodeOrder = format_kode_order($orderId);
 
         $stmtItems = $pdo->prepare("SELECT product_id, jumlah FROM order_items WHERE order_id = ?");

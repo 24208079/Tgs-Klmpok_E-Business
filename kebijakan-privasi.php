@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/includes/init.php';
-$pageTitle = 'Kebijakan Privasi - Koperasi SMKS Kristen 1 Tomohon';
+$pageTitle = 'Kebijakan Privasi - Koperasi ' . APP_SCHOOL_NAME;
 require_once __DIR__ . '/includes/header.php';
 ?>
 
@@ -12,7 +12,7 @@ require_once __DIR__ . '/includes/header.php';
 
     <h2>1. Ruang Lingkup &amp; Tujuan Sistem</h2>
     <p>
-        Website <strong>Sistem Informasi E-Business Koperasi Sekolah SMKS Kristen 1 Tomohon</strong> dikembangkan
+        Website <strong>Sistem Informasi E-Business Koperasi Sekolah <?= e(APP_SCHOOL_NAME) ?></strong> dikembangkan
         sebagai prototipe pembelajaran akademik untuk mendigitalkan pengelolaan produk, pemantauan stok,
         pencatatan transaksi penjualan, simulasi pembayaran digital (QRIS/Tunai), dan laporan penjualan harian.
     </p>

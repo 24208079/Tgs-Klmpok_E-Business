@@ -1,3 +1,9 @@
+<?php
+if (!defined('BASE_URL')) {
+    http_response_code(403);
+    exit('Akses langsung ditolak.');
+}
+?>
     </div>
 </main>
 
@@ -5,7 +11,7 @@
     <div class="container footer-grid">
         <div>
             <strong>Sistem Informasi E-Business Koperasi Sekolah</strong><br>
-            <span>SMKS Kristen 1 Tomohon • Jam Operasional: 08.00 s/d Sekolah Tutup</span><br>
+            <span><?= e(APP_SCHOOL_NAME) ?> • Jam Operasional: 08.00 s/d Sekolah Tutup</span><br>
             <small>Sistem ini adalah prototipe pembelajaran mata kuliah E-Business System (pembayaran & transaksi bersifat simulasi).</small>
         </div>
         <div class="footer-links">

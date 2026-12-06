@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/includes/init.php';
-$pageTitle = 'Ketentuan Penggunaan - Koperasi SMKS Kristen 1 Tomohon';
+$pageTitle = 'Ketentuan Penggunaan - Koperasi ' . APP_SCHOOL_NAME;
 require_once __DIR__ . '/includes/header.php';
 ?>
 

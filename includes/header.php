@@ -1,5 +1,9 @@
 <?php
-$pageTitle = $pageTitle ?? 'Koperasi Sekolah SMKS Kristen 1 Tomohon';
+if (!defined('BASE_URL')) {
+    http_response_code(403);
+    exit('Akses langsung ditolak.');
+}
+$pageTitle = $pageTitle ?? ('Koperasi Sekolah ' . APP_SCHOOL_NAME);
 $currentPage = basename($_SERVER['SCRIPT_NAME'] ?? '');
 $flash = get_flash();
 $cartCount = cart_count();
@@ -22,7 +26,7 @@ $cartCount = cart_count();
             <img src="<?= BASE_URL ?>/images/logo.svg" alt="Logo Koperasi">
             <span>
                 Koperasi Sekolah
-                <span class="brand-sub">SMKS Kristen 1 Tomohon</span>
+                <span class="brand-sub"><?= e(APP_SCHOOL_NAME) ?></span>
             </span>
         </a>
 
@@ -31,16 +35,16 @@ $cartCount = cart_count();
         <nav class="nav-links" data-nav-links>
             <a href="<?= BASE_URL ?>/index.php" class="<?= $currentPage === 'index.php' ? 'active' : '' ?>">Beranda</a>
             <a href="<?= BASE_URL ?>/produk.php" class="<?= in_array($currentPage, ['produk.php', 'detail-produk.php'], true) ? 'active' : '' ?>">Katalog Produk</a>
-            <a href="<?= BASE_URL ?>/keranjang.php" class="cart-pill <?= $currentPage === 'keranjang.php' ? 'active' : '' ?>">
+            <a href="<?= BASE_URL ?>/keranjang.php" class="cart-pill <?= in_array($currentPage, ['keranjang.php', 'checkout.php'], true) ? 'active' : '' ?>">
                 Keranjang <span class="cart-badge"><?= $cartCount ?></span>
             </a>
 
             <?php if (is_logged_in()): ?>
-                <a href="<?= BASE_URL ?>/riwayat-pesanan.php" class="<?= in_array($currentPage, ['riwayat-pesanan.php', 'pembayaran.php'], true) ? 'active' : '' ?>">Pesanan Saya</a>
+                <a href="<?= BASE_URL ?>/riwayat-pesanan.php" class="<?= in_array($currentPage, ['riwayat-pesanan.php', 'pembayaran.php', 'struk.php'], true) ? 'active' : '' ?>">Pesanan Saya</a>
                 <?php if (is_admin()): ?>
                     <a href="<?= BASE_URL ?>/admin/dashboard.php">Panel Admin</a>
                 <?php endif; ?>
-                <a href="<?= BASE_URL ?>/logout.php" data-confirm="Keluar dari akun saat ini?">Keluar (<?= e($_SESSION['nama'] ?? $_SESSION['username']) ?>)</a>
+                <a href="<?= BASE_URL ?>/logout.php" data-confirm="Keluar dari akun saat ini?">Keluar (<?= e($_SESSION['nama'] ?? $_SESSION['username'] ?? 'Pengguna') ?>)</a>
             <?php else: ?>
                 <a href="<?= BASE_URL ?>/login.php" class="<?= $currentPage === 'login.php' ? 'active' : '' ?>">Masuk</a>
                 <a href="<?= BASE_URL ?>/register.php" class="<?= $currentPage === 'register.php' ? 'active' : '' ?>">Daftar</a>

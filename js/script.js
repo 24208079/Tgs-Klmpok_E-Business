@@ -1,12 +1,27 @@
 document.addEventListener('DOMContentLoaded', () => {
-    const navToggle = document.querySelector('[data-nav-toggle]');
-    const navLinks = document.querySelector('[data-nav-links]');
+    const navToggles = document.querySelectorAll('[data-nav-toggle]');
+    navToggles.forEach((navToggle) => {
+        const scope = navToggle.closest('header, aside, .navbar, .admin-sidebar') || document;
+        const navLinks = scope.querySelector('[data-nav-links]') || document.querySelector('[data-nav-links]');
+        if (!navLinks) return;
 
-    if (navToggle && navLinks) {
+        navToggle.setAttribute('aria-expanded', navLinks.classList.contains('open') ? 'true' : 'false');
+
         navToggle.addEventListener('click', () => {
-            navLinks.classList.toggle('open');
+            const isOpen = navLinks.classList.toggle('open');
+            navToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
         });
-    }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== 'Escape') return;
+        document.querySelectorAll('[data-nav-links].open').forEach((navLinks) => {
+            navLinks.classList.remove('open');
+            const scope = navLinks.closest('header, aside, .navbar, .admin-sidebar') || document;
+            const navToggle = scope.querySelector('[data-nav-toggle]');
+            if (navToggle) navToggle.setAttribute('aria-expanded', 'false');
+        });
+    });
 
     document.querySelectorAll('[data-confirm]').forEach((el) => {
         el.addEventListener('click', (event) => {

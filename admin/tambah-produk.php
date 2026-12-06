@@ -17,7 +17,7 @@ $categories = $pdo->query("SELECT * FROM categories ORDER BY nama_kategori ASC")
 
         <div class="form-group">
             <label for="nama_produk">Nama Produk</label>
-            <input type="text" id="nama_produk" name="nama_produk" class="form-control" required placeholder="Contoh: Teh Pucuk 350ml">
+            <input type="text" id="nama_produk" name="nama_produk" class="form-control" maxlength="150" required placeholder="Contoh: Teh Pucuk 350ml">
         </div>
 
         <div class="grid-2">

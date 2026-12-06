@@ -63,7 +63,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$pageTitle = 'Setup Administrator Awal - Koperasi SMKS Kristen 1 Tomohon';
+$pageTitle = 'Setup Administrator Awal - Koperasi ' . APP_SCHOOL_NAME;
 require_once __DIR__ . '/includes/header.php';
 ?>
 

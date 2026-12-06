@@ -53,7 +53,7 @@ if (empty($items)) {
     exit;
 }
 
-$pageTitle = 'Checkout Pesanan - Koperasi SMKS Kristen 1 Tomohon';
+$pageTitle = 'Checkout Pesanan - Koperasi ' . APP_SCHOOL_NAME;
 require_once __DIR__ . '/includes/header.php';
 ?>
 
@@ -69,7 +69,7 @@ require_once __DIR__ . '/includes/header.php';
         <h2 style="margin-top:0;">Informasi Pemesan (Simulasi)</h2>
         <div class="form-group">
             <label>Nama Akun</label>
-            <input type="text" class="form-control" value="<?= e($_SESSION['nama'] ?? $_SESSION['username']) ?>" readonly>
+            <input type="text" class="form-control" value="<?= e($_SESSION['nama'] ?? $_SESSION['username'] ?? 'Pengguna') ?>" readonly>
             <small style="color:var(--muted);">Sistem tidak mengumpulkan data pribadi sensitif siswa/guru.</small>
         </div>
 

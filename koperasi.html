@@ -1,0 +1,3384 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Koperasi Sekolah — SMKS Kristen 1 Tomohon (Prototipe Front-End)</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        /* Gaya tambahan khusus prototipe SPA mandiri tanpa mengubah class CSS yang sudah ada */
+        .view-section {
+            display: none;
+        }
+        .view-section.active-view {
+            display: block;
+        }
+
+        .demo-user-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #ecfdf5;
+            font-size: 0.82rem;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 999px;
+            margin-bottom: 12px;
+        }
+
+        .demo-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #86efac;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        .demo-dot.guest {
+            background: #fde68a;
+        }
+
+        .nav-links button.nav-item-btn {
+            background: transparent;
+            border: none;
+            color: #ecfdf5;
+            padding: 8px 11px;
+            border-radius: 8px;
+            font-size: 0.89rem;
+            font-weight: 500;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background 0.15s ease;
+            text-align: left;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-links button.nav-item-btn:hover,
+        .nav-links button.nav-item-btn.active {
+            background: rgba(255, 255, 255, 0.16);
+            color: #fff;
+        }
+
+        .nav-links button.nav-item-btn.cart-pill {
+            background: #ffffff;
+            color: var(--primary) !important;
+            font-weight: 700 !important;
+        }
+
+        .nav-links button.nav-item-btn.cart-pill.active {
+            box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.55);
+        }
+
+        .nav-links button.nav-item-btn.nav-auth-btn {
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.32);
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .nav-links button.nav-item-btn.nav-auth-btn:hover {
+            background: rgba(255, 255, 255, 0.24);
+        }
+
+        .nav-user-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.18);
+            color: #ecfdf5;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        .nav-role-tag {
+            background: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            padding: 1px 7px;
+            border-radius: 999px;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .order-count-pill {
+            background: rgba(255, 255, 255, 0.22);
+            color: #fff;
+            border-radius: 999px;
+            padding: 1px 7px;
+            font-size: 0.74rem;
+            font-weight: 700;
+        }
+
+        /* Toast / Flash notification */
+        .toast-container {
+            margin-bottom: 18px;
+        }
+
+        .toast-alert {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .toast-close {
+            background: transparent;
+            border: none;
+            color: inherit;
+            font-size: 1.15rem;
+            line-height: 1;
+            cursor: pointer;
+            padding: 2px 6px;
+            border-radius: 6px;
+            opacity: 0.75;
+        }
+
+        .toast-close:hover {
+            opacity: 1;
+            background: rgba(0, 0, 0, 0.06);
+        }
+
+        /* Category quick chips */
+        .category-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .chip-btn {
+            background: #fff;
+            color: var(--primary);
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            padding: 6px 14px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .chip-btn:hover {
+            background: var(--primary-light);
+            border-color: var(--primary);
+        }
+
+        .chip-btn.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+        /* Quantity stepper */
+        .qty-stepper {
+            display: inline-flex;
+            align-items: center;
+            border: 1px solid #cbd5d0;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        .qty-stepper button {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: #f1f6f3;
+            color: var(--text);
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qty-stepper button:hover:not(:disabled) {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .qty-stepper button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .qty-stepper .qty-val {
+            min-width: 36px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.92rem;
+            padding: 0 4px;
+        }
+
+        /* Payment method cards */
+        .method-options {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .method-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            background: #fff;
+            transition: border-color 0.15s ease, background 0.15s ease;
+        }
+
+        .method-option:has(input:checked) {
+            border-color: var(--primary);
+            background: #f6fcf8;
+        }
+
+        .method-option input {
+            margin-top: 4px;
+            accent-color: var(--primary);
+        }
+
+        /* Modals */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 32, 23, 0.58);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 500;
+            overflow-y: auto;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-dialog {
+            background: var(--surface);
+            border-radius: 16px;
+            width: 100%;
+            max-width: 640px;
+            max-height: calc(100vh - 32px);
+            overflow-y: auto;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+            border: 1px solid var(--border);
+            animation: modalFadeIn 0.16s ease-out;
+        }
+
+        .modal-dialog.modal-sm {
+            max-width: 470px;
+        }
+
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            background: var(--surface);
+            z-index: 2;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            font-size: 1.15rem;
+            color: var(--text);
+        }
+
+        .modal-close {
+            background: #f1f6f3;
+            border: 1px solid var(--border);
+            color: var(--text);
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            line-height: 1;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .modal-close:hover {
+            background: var(--danger-bg);
+            color: var(--danger);
+            border-color: #fecaca;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        /* Auth modal tabs */
+        .auth-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            background: #f1f6f3;
+            padding: 5px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+        }
+
+        .auth-tab-btn {
+            border: none;
+            background: transparent;
+            padding: 9px 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            font-family: inherit;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .auth-tab-btn.active {
+            background: #fff;
+            color: var(--primary);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+        }
+
+        .auth-divider {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 16px 0 12px;
+            color: var(--muted);
+            font-size: 0.82rem;
+        }
+
+        .auth-divider::before,
+        .auth-divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .quick-demo-grid {
+            display: grid;
+            gap: 8px;
+        }
+
+        #auth-modal .form-group {
+            margin-bottom: 12px;
+        }
+
+        .field-hint {
+            display: block;
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-top: 4px;
+            line-height: 1.35;
+        }
+
+        .auth-privacy-note {
+            padding: 8px 11px;
+            font-size: 0.8rem;
+            line-height: 1.4;
+            margin-bottom: 12px;
+        }
+
+        .password-field-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .password-field-wrap .form-control {
+            padding-right: 92px;
+        }
+
+        .password-toggle-btn {
+            position: absolute;
+            right: 6px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: #f1f6f3;
+            border: 1px solid var(--border);
+            color: var(--primary-dark);
+            border-radius: 7px;
+            padding: 5px 9px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            line-height: 1.2;
+            transition: background 0.15s ease, border-color 0.15s ease;
+        }
+
+        .password-toggle-btn:hover {
+            background: var(--primary-light);
+            border-color: var(--primary);
+        }
+
+        .detail-modal-grid {
+            display: grid;
+            grid-template-columns: 200px 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .detail-thumb-box {
+            background: #f8fbf9;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .detail-thumb-box img {
+            width: 100%;
+            max-height: 180px;
+            object-fit: contain;
+        }
+
+        /* Admin sections */
+        .admin-form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+
+        .admin-inline-input {
+            width: 104px;
+            padding: 6px 8px;
+            border: 1px solid #cbd5d0;
+            border-radius: 7px;
+            font-size: 0.88rem;
+            font-family: inherit;
+        }
+
+        .admin-inline-input.qty-sm {
+            width: 72px;
+        }
+
+        .admin-status-select {
+            padding: 6px 8px;
+            border: 1px solid #cbd5d0;
+            border-radius: 7px;
+            font-size: 0.85rem;
+            font-family: inherit;
+            background: #fff;
+        }
+
+        .stat-sub {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .stat-card.stat-warn .stat-value {
+            color: var(--warning);
+        }
+
+        .stat-card.stat-danger .stat-value {
+            color: var(--danger);
+        }
+
+        /* Receipt box */
+        .receipt-card {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 18px;
+            background: #fff;
+        }
+
+        .receipt-header {
+            text-align: center;
+            border-bottom: 2px dashed var(--border);
+            padding-bottom: 12px;
+            margin-bottom: 14px;
+        }
+
+        .receipt-total {
+            display: flex;
+            justify-content: space-between;
+            font-size: 1.12rem;
+            border-top: 2px dashed var(--border);
+            padding-top: 12px;
+            margin-top: 12px;
+        }
+
+        /* Legal pages (Privasi & Ketentuan terpisah) */
+        .legal-wrap {
+            max-width: 880px;
+            margin: 0 auto;
+            display: grid;
+            gap: 18px;
+        }
+
+        .legal-card h2 {
+            font-size: 1.06rem;
+            margin: 18px 0 6px;
+            color: var(--primary-dark);
+        }
+
+        .legal-card ul {
+            margin: 6px 0 12px;
+            padding-left: 20px;
+        }
+
+        .legal-card li {
+            margin-bottom: 6px;
+        }
+
+        .legal-subnav {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .reset-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+            background: #f8fbf9;
+            border: 1px dashed var(--border);
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 36px 20px;
+        }
+
+        .empty-state p {
+            color: var(--muted);
+            margin: 8px 0 18px;
+        }
+
+        .order-meta-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+            padding: 12px 14px;
+            background: #f7faf8;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .asset-preview-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .asset-preview-row img {
+            width: 40px;
+            height: 40px;
+            object-fit: contain;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: #f8fbf9;
+            padding: 4px;
+            flex-shrink: 0;
+        }
+
+        /* Dedicated print receipt */
+        #print-receipt-area {
+            display: none;
+        }
+
+        @media (max-width: 900px) {
+            .nav-links button.nav-item-btn,
+            .nav-user-chip {
+                width: 100%;
+                justify-content: space-between;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .container {
+                padding: 0 14px;
+            }
+
+            .hero-card {
+                padding: 22px 18px;
+            }
+
+            .hero-card h1 {
+                font-size: 1.45rem;
+            }
+
+            .filter-bar {
+                padding: 12px;
+            }
+
+            .filter-bar input[type="text"],
+            .filter-bar select,
+            .filter-bar .btn {
+                width: 100%;
+            }
+
+            .grid-products,
+            .detail-modal-grid,
+            .admin-form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-body {
+                padding: 16px;
+            }
+
+            .card {
+                padding: 16px;
+            }
+
+            th, td {
+                padding: 10px;
+                font-size: 0.85rem;
+            }
+        }
+
+        @media print {
+            body > *:not(#print-receipt-area) {
+                display: none !important;
+            }
+
+            #print-receipt-area {
+                display: block !important;
+                max-width: 540px;
+                margin: 0 auto;
+                padding: 12px;
+                background: #fff;
+                color: #111;
+            }
+
+            #print-receipt-area .receipt-card {
+                border: 1px solid #bbb;
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="sim-banner no-print">
+    Proyek Simulasi E-Business System • Pratinjau Front-End Mandiri (Gunakan data demonstrasi, bukan transaksi uang sungguhan).
+</div>
+
+<header class="navbar no-print">
+    <div class="container navbar-inner">
+        <a href="#katalog" class="brand" data-view-link="katalog">
+            <img src="images/logo.svg" alt="Logo Koperasi Sekolah">
+            <span>
+                Koperasi Sekolah
+                <span class="brand-sub">SMKS Kristen 1 Tomohon</span>
+            </span>
+        </a>
+
+        <button type="button" class="nav-toggle" id="nav-toggle-btn" aria-label="Buka navigasi" aria-expanded="false" aria-controls="main-nav">
+            Menu &#9776;
+        </button>
+
+        <nav class="nav-links" id="main-nav" aria-label="Navigasi utama">
+            <button type="button" class="nav-item-btn active" data-view-target="katalog">Beranda &amp; Katalog</button>
+            <button type="button" class="nav-item-btn" data-view-target="pesanan">
+                Pesanan Saya <span class="order-count-pill" id="nav-order-count">0</span>
+            </button>
+            <button type="button" class="nav-item-btn" data-view-target="privasi">Kebijakan Privasi</button>
+            <button type="button" class="nav-item-btn" data-view-target="ketentuan">Ketentuan</button>
+            <button type="button" class="nav-item-btn" id="nav-admin-btn" data-view-target="admin" style="display:none;">Panel Admin</button>
+            <button type="button" class="nav-item-btn cart-pill" data-view-target="keranjang">
+                Keranjang <span class="cart-badge" id="cart-badge">0</span>
+            </button>
+
+            <span class="nav-user-chip" id="nav-user-chip" style="display:none;">
+                <span id="nav-user-name">Pengguna</span>
+                <span class="nav-role-tag" id="nav-user-role">pembeli</span>
+            </span>
+            <button type="button" class="nav-item-btn nav-auth-btn" id="nav-login-btn">Masuk / Daftar</button>
+            <button type="button" class="nav-item-btn nav-auth-btn" id="nav-logout-btn" style="display:none;">Keluar</button>
+        </nav>
+    </div>
+</header>
+
+<main class="page-main no-print">
+    <div class="container">
+        <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+        <!-- VIEW 1: BERANDA & KATALOG PRODUK -->
+        <section id="view-katalog" class="view-section active-view">
+            <div class="hero-card">
+                <div>
+                    <div class="demo-user-pill" id="hero-session-pill">
+                        <span class="demo-dot guest" id="hero-session-dot" aria-hidden="true"></span>
+                        <span id="hero-session-text">Belum masuk • Gunakan Akun Demo untuk mencoba checkout</span>
+                    </div>
+                    <h1>Sistem Informasi E-Business Koperasi Sekolah</h1>
+                    <p>
+                        Belanja kebutuhan minuman, makanan ringan, dan layanan digital di
+                        <strong>Koperasi Sekolah SMKS Kristen 1 Tomohon</strong> dengan pemantauan stok real-time,
+                        simulasi pembayaran QRIS/Tunai, serta panel pengelolaan admin terintegrasi.
+                    </p>
+                    <div class="hero-actions">
+                        <a href="#katalog-section" class="btn btn-white">Jelajahi Katalog Produk</a>
+                        <button type="button" class="btn btn-outline-light" data-view-target="keranjang">
+                            Lihat Keranjang (<span id="hero-cart-count">0</span>)
+                        </button>
+                        <button type="button" class="btn btn-outline-light" id="hero-demo-buyer-btn">
+                            Masuk sebagai Pembeli Demo
+                        </button>
+                        <button type="button" class="btn btn-outline-light" id="hero-demo-admin-btn">
+                            Masuk sebagai Admin Demo
+                        </button>
+                    </div>
+                </div>
+
+                <div class="hero-info-box">
+                    <h3>Informasi Layanan Koperasi</h3>
+                    <ul class="hero-info-list">
+                        <li><strong>Jam Operasional:</strong> 08.00 WITA s/d Sekolah Tutup</li>
+                        <li><strong>Metode Pembayaran:</strong> Tunai di Koperasi &amp; Simulasi QRIS</li>
+                        <li><strong>Akun Demo Pembeli:</strong> <code>pembeli_demo</code> / <code>demo123</code></li>
+                        <li><strong>Akun Demo Admin:</strong> <code>admin</code> / <code>admin123</code></li>
+                        <li><strong>Penyimpanan Lokal:</strong> Persisten di <code>localStorage</code> browser</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div id="katalog-section" class="section-header">
+                <div>
+                    <h2>Katalog Produk Koperasi</h2>
+                    <small id="catalog-count-label" style="color:var(--muted);">Menampilkan 5 dari 5 produk</small>
+                </div>
+                <button type="button" class="btn btn-primary btn-sm" data-view-target="keranjang">
+                    Buka Keranjang (<span id="section-cart-count">0</span>)
+                </button>
+            </div>
+
+            <div class="category-chips" id="category-chips" role="group" aria-label="Pintasan kategori">
+                <button type="button" class="chip-btn active" data-chip-cat="semua">Semua Kategori</button>
+                <button type="button" class="chip-btn" data-chip-cat="Minuman">Minuman</button>
+                <button type="button" class="chip-btn" data-chip-cat="Makanan Ringan">Makanan Ringan</button>
+                <button type="button" class="chip-btn" data-chip-cat="Layanan Digital">Layanan Digital</button>
+            </div>
+
+            <div class="filter-bar" role="search" aria-label="Pencarian dan filter produk">
+                <input type="text" id="filter-search" placeholder="Cari produk (misal: Aqua, Roti, Oreo, Superstar, WiFi)..." aria-label="Cari produk">
+
+                <select id="filter-category" aria-label="Filter kategori">
+                    <option value="semua">Semua Kategori</option>
+                    <option value="Minuman">Minuman</option>
+                    <option value="Makanan Ringan">Makanan Ringan</option>
+                    <option value="Layanan Digital">Layanan Digital</option>
+                </select>
+
+                <select id="filter-stock" aria-label="Filter status stok">
+                    <option value="semua">Semua Status Stok</option>
+                    <option value="tersedia">Tersedia (&gt; 0)</option>
+                    <option value="menipis">Stok Menipis (&le; 10)</option>
+                </select>
+
+                <button type="button" id="filter-reset" class="btn btn-outline">Reset</button>
+            </div>
+
+            <div id="catalog-grid" class="grid-products"></div>
+        </section>
+
+        <!-- VIEW 2: KERANJANG BELANJA & CHECKOUT SIMULASI -->
+        <section id="view-keranjang" class="view-section">
+            <div class="section-header">
+                <div>
+                    <h1>Keranjang Belanja &amp; Checkout Simulasi</h1>
+                    <small style="color:var(--muted);">Atur jumlah pesanan, pastikan Anda sudah masuk, lalu pilih metode pembayaran simulasi.</small>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" data-view-target="katalog">&larr; Lanjut Belanja</button>
+            </div>
+
+            <div id="cart-content"></div>
+        </section>
+
+        <!-- VIEW 3: PESANAN SAYA -->
+        <section id="view-pesanan" class="view-section">
+            <div class="section-header">
+                <div>
+                    <h1>Pesanan Saya</h1>
+                    <small style="color:var(--muted);">Daftar riwayat pesanan simulasi akun aktif (tersimpan di browser).</small>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-outline btn-sm" data-view-target="katalog">+ Belanja Lagi</button>
+                    <button type="button" class="btn btn-danger btn-sm" data-reset-demo>Reset Data Demo</button>
+                </div>
+            </div>
+
+            <div id="orders-content"></div>
+        </section>
+
+        <!-- VIEW 4: PANEL ADMIN (KHUSUS PERAN ADMIN) -->
+        <section id="view-admin" class="view-section">
+            <div class="section-header">
+                <div>
+                    <h1>Panel Admin Koperasi</h1>
+                    <small style="color:var(--muted);">Ringkasan penjualan, pengelolaan pesanan masuk, dan pembaruan katalog produk &amp; stok.</small>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-outline btn-sm" data-view-target="katalog">Lihat Katalog Pembeli</button>
+                    <button type="button" class="btn btn-danger btn-sm" data-reset-demo>Reset Data Demo</button>
+                </div>
+            </div>
+
+            <div id="admin-dashboard-content"></div>
+        </section>
+
+        <!-- VIEW 5A: KEBIJAKAN PRIVASI (HALAMAN TERPISAH) -->
+        <section id="view-privasi" class="view-section">
+            <div class="legal-wrap">
+                <div class="section-header" style="margin-bottom:0;">
+                    <div>
+                        <h1>Kebijakan Privasi</h1>
+                        <small style="color:var(--muted);">Perlindungan data simulasi pada prototipe E-Business Koperasi Sekolah</small>
+                    </div>
+                    <div class="legal-subnav">
+                        <button type="button" class="btn btn-primary btn-sm" data-view-target="privasi">Kebijakan Privasi</button>
+                        <button type="button" class="btn btn-outline btn-sm" data-view-target="ketentuan">Ketentuan Penggunaan</button>
+                    </div>
+                </div>
+
+                <article class="card legal-card">
+                    <h2 style="margin-top:0;">1. Tujuan Pembelajaran &amp; Ruang Lingkup</h2>
+                    <p>
+                        Prototipe <strong>Sistem Informasi E-Business Koperasi Sekolah SMKS Kristen 1 Tomohon</strong>
+                        dibangun untuk keperluan pembelajaran mata kuliah <em>E-Business System</em> guna mendemonstrasikan
+                        alur katalog produk, keranjang belanja, simulasi pembayaran QRIS/Tunai, pencatatan transaksi,
+                        serta pengelolaan produk dan stok oleh admin.
+                    </p>
+
+                    <h2>2. Jenis Data Simulasi yang Disimpan (Hanya di <code>localStorage</code> Browser)</h2>
+                    <p>
+                        Versi pratinjau front-end mandiri ini <strong>tidak mengirim data ke server eksternal</strong>.
+                        Seluruh state aplikasi disimpan sementara di <code>localStorage</code> pada browser perangkat Anda, meliputi:
+                    </p>
+                    <ul>
+                        <li><strong>Akun Simulasi:</strong> nama tampilan simulasi, username, kata sandi simulasi, peran (<code>pembeli</code>/<code>admin</code>), dan status sesi login aktif.</li>
+                        <li><strong>Data Katalog &amp; Stok:</strong> daftar produk koperasi, harga, kategori, aset gambar lokal, dan jumlah stok terkini.</li>
+                        <li><strong>Keranjang &amp; Riwayat Pesanan:</strong> daftar item keranjang, kode pesanan (<code>KOP-00001</code>, dst.), waktu transaksi, metode bayar, dan status pesanan/pembayaran.</li>
+                    </ul>
+
+                    <h2>3. Prinsip Minimisasi Data</h2>
+                    <p>
+                        Sistem menerapkan prinsip <strong>minimisasi data</strong> dengan hanya meminta informasi minimal yang
+                        diperlukan untuk simulasi transaksi (<strong>Nama, Username, dan Password</strong>). Sistem ini
+                        <strong>tidak mengumpulkan</strong> dan melarang pengisian data pribadi sensitif seperti NIS/NIP,
+                        nilai akademik, data kehadiran, alamat rumah, nomor telepon pribadi, maupun informasi rekening/finansial nyata.
+                    </p>
+
+                    <h2>4. Aset Gambar &amp; Kontrol Data Pengguna</h2>
+                    <p>
+                        Seluruh logo dan ilustrasi produk menggunakan aset vektor lokal internal pada folder <code>images/</code>
+                        (<code>logo.svg</code>, <code>aqua.svg</code>, <code>roti.svg</code>, <code>oreo.svg</code>,
+                        <code>superstar.svg</code>, <code>voucher-wifi.svg</code>, dan fallback <code>default-produk.svg</code>).
+                        Anda dapat menghapus seluruh data simulasi di browser kapan saja melalui tombol di bawah ini.
+                    </p>
+
+                    <div class="reset-box" style="margin-top:18px;">
+                        <div>
+                            <strong>Kelola Data Lokal Browser</strong><br>
+                            <small style="color:var(--muted);">Mengembalikan 5 produk awal, stok awal, akun demo bawaan, dan menghapus riwayat pesanan di <code>localStorage</code>.</small>
+                        </div>
+                        <button type="button" class="btn btn-danger btn-sm" data-reset-demo>Reset Data Demo</button>
+                    </div>
+
+                    <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;">
+                        <button type="button" class="btn btn-outline btn-sm" data-view-target="ketentuan">Baca Ketentuan Penggunaan &rarr;</button>
+                        <button type="button" class="btn btn-primary btn-sm" data-view-target="katalog">Kembali ke Katalog</button>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- VIEW 5B: KETENTUAN PENGGUNAAN (HALAMAN TERPISAH) -->
+        <section id="view-ketentuan" class="view-section">
+            <div class="legal-wrap">
+                <div class="section-header" style="margin-bottom:0;">
+                    <div>
+                        <h1>Ketentuan Penggunaan</h1>
+                        <small style="color:var(--muted);">Aturan pemakaian prototipe simulasi E-Business Koperasi Sekolah</small>
+                    </div>
+                    <div class="legal-subnav">
+                        <button type="button" class="btn btn-outline btn-sm" data-view-target="privasi">Kebijakan Privasi</button>
+                        <button type="button" class="btn btn-primary btn-sm" data-view-target="ketentuan">Ketentuan Penggunaan</button>
+                    </div>
+                </div>
+
+                <article class="card legal-card">
+                    <h2 style="margin-top:0;">1. Sifat Simulasi Pembelajaran Akademik</h2>
+                    <p>
+                        Aplikasi ini adalah <strong>sistem simulasi pembelajaran</strong> untuk proyek mata kuliah
+                        <strong>E-Business System</strong>. Seluruh proses pemesanan, pembayaran QRIS/Tunai, pencetakan struk,
+                        dan pengelolaan admin bersifat demonstrasi semata.
+                    </p>
+
+                    <h2>2. Bukan Transaksi Uang Sungguhan &amp; Bukan Sistem Resmi Sekolah</h2>
+                    <ul>
+                        <li>Website ini <strong>tidak memproses transaksi uang sungguhan</strong> dan tidak terhubung ke penyedia layanan pembayaran, perbankan, maupun QRIS produksi.</li>
+                        <li>Prototipe ini <strong>tidak menggantikan sistem administrasi maupun sistem resmi sekolah</strong> di SMKS Kristen 1 Tomohon.</li>
+                        <li>Jam operasional koperasi (08.00 WITA s/d Sekolah Tutup) dan daftar produk ditampilkan sebagai studi kasus proses bisnis koperasi sekolah.</li>
+                    </ul>
+
+                    <h2>3. Aturan Alur Pembeli, Pembayaran &amp; Panel Admin</h2>
+                    <ul>
+                        <li>Pengguna wajib masuk (menggunakan akun demo atau akun simulasi terdaftar) sebelum membuat pesanan checkout.</li>
+                        <li>Pesanan yang baru dibuat berstatus <strong>Menunggu</strong>; stok barang berkurang otomatis hanya ketika pembayaran berhasil (status pesanan menjadi <strong>Diproses</strong>).</li>
+                        <li>Jika pembayaran ditandai <strong>Gagal</strong> atau dibatalkan sebelum berhasil, stok barang tidak berkurang.</li>
+                        <li>Apabila Admin membatalkan pesanan yang sebelumnya sudah berstatus <strong>Berhasil</strong>, sistem secara otomatis mengembalikan stok produk terkait.</li>
+                    </ul>
+
+                    <h2>4. Kewajiban Pengguna Demonstrasi</h2>
+                    <ul>
+                        <li>Menggunakan data uji fiktif/demonstrasi saja saat mendaftar akun simulasi atau menambahkan produk baru.</li>
+                        <li>Menggunakan tombol <strong>Reset Data Demo</strong> apabila ingin mengembalikan seluruh skenario uji ke kondisi awal.</li>
+                    </ul>
+
+                    <div class="reset-box" style="margin-top:18px;">
+                        <div>
+                            <strong>Kembalikan Skenario Uji Awal</strong><br>
+                            <small style="color:var(--muted);">Reset stok produk, daftar akun tambahan, keranjang, dan riwayat pesanan simulasi dengan satu klik.</small>
+                        </div>
+                        <button type="button" class="btn btn-danger btn-sm" data-reset-demo>Reset Data Demo</button>
+                    </div>
+
+                    <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;">
+                        <button type="button" class="btn btn-outline btn-sm" data-view-target="privasi">&larr; Baca Kebijakan Privasi</button>
+                        <button type="button" class="btn btn-primary btn-sm" data-view-target="katalog">Kembali ke Katalog</button>
+                    </div>
+                </article>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer class="site-footer no-print">
+    <div class="container footer-grid">
+        <div>
+            <strong>Sistem Informasi E-Business Koperasi Sekolah</strong><br>
+            <span>SMKS Kristen 1 Tomohon • Jam Operasional: 08.00 s/d Sekolah Tutup</span><br>
+            <small>Sistem ini adalah prototipe pembelajaran mata kuliah E-Business System (pembayaran &amp; transaksi bersifat simulasi).</small>
+        </div>
+        <div class="footer-links">
+            <a href="#katalog" data-view-link="katalog">Katalog</a>
+            <a href="#pesanan" data-view-link="pesanan">Pesanan Saya</a>
+            <a href="#privasi" data-view-link="privasi">Kebijakan Privasi</a>
+            <a href="#ketentuan" data-view-link="ketentuan">Ketentuan Penggunaan</a>
+        </div>
+    </div>
+</footer>
+
+<!-- MODAL AUTENTIKASI SIMULASI (MASUK & DAFTAR) -->
+<div class="modal-backdrop no-print" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-header">
+            <h2 id="auth-modal-title">Masuk / Daftar Akun Simulasi</h2>
+            <button type="button" class="modal-close" data-close-modal="auth-modal" aria-label="Tutup modal autentikasi">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="auth-tabs" role="tablist">
+                <button type="button" class="auth-tab-btn active" id="auth-tab-login" data-auth-tab="login" role="tab" aria-selected="true">Masuk</button>
+                <button type="button" class="auth-tab-btn" id="auth-tab-register" data-auth-tab="register" role="tab" aria-selected="false">Daftar Akun</button>
+            </div>
+
+            <div id="auth-modal-alert"></div>
+
+            <!-- Panel Masuk -->
+            <div id="auth-panel-login">
+                <form id="login-form" novalidate>
+                    <div class="form-group">
+                        <label for="login-username">Username atau Email</label>
+                        <input type="text" id="login-username" class="form-control" required maxlength="60" autocomplete="username" placeholder="Contoh: mima_demo atau mima@sekolah.demo">
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <div class="password-field-wrap">
+                            <input type="password" id="login-password" class="form-control" required autocomplete="current-password" placeholder="Masukkan password">
+                            <button type="button" class="password-toggle-btn" data-toggle-password="login-password" aria-label="Lihat password" aria-pressed="false">Lihat</button>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Masuk</button>
+                </form>
+
+                <div class="auth-divider">atau masuk cepat dengan akun demo</div>
+
+                <div class="quick-demo-grid">
+                    <button type="button" class="btn btn-outline btn-block" id="quick-login-buyer">
+                        Masuk sebagai Pembeli Demo
+                    </button>
+                    <button type="button" class="btn btn-outline btn-block" id="quick-login-admin">
+                        Masuk sebagai Admin Demo
+                    </button>
+                </div>
+
+                <p style="font-size:0.8rem;color:var(--muted);margin:12px 0 0;text-align:center;">
+                    Kredensial demo: <code>pembeli_demo</code> / <code>demo123</code> • <code>admin</code> / <code>admin123</code>
+                </p>
+            </div>
+
+            <!-- Panel Daftar -->
+            <div id="auth-panel-register" style="display:none;">
+                <div class="alert alert-info auth-privacy-note">
+                    <strong>Minimisasi Data:</strong> Gunakan data simulasi saja — tanpa NIS/NIP, alamat, atau nomor telepon.
+                </div>
+                <form id="register-form" novalidate>
+                    <div class="form-group">
+                        <label for="reg-nama">Nama</label>
+                        <input type="text" id="reg-nama" class="form-control" required maxlength="50" autocomplete="name" placeholder="Contoh: Mima">
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-username">Username atau Email</label>
+                        <input type="text" id="reg-username" class="form-control" required maxlength="60" autocomplete="username" placeholder="Contoh: mima_demo atau mima@sekolah.demo">
+                        <small class="field-hint">Boleh pakai username (3–30 karakter: huruf, angka, titik, underscore) atau email simulasi.</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-password">Password</label>
+                        <div class="password-field-wrap">
+                            <input type="password" id="reg-password" class="form-control" required minlength="6" autocomplete="new-password" placeholder="Minimal 6 karakter">
+                            <button type="button" class="password-toggle-btn" data-toggle-password="reg-password" aria-label="Lihat password" aria-pressed="false">Lihat</button>
+                        </div>
+                        <small class="field-hint">Minimal 6 karakter.</small>
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-password-confirm">Konfirmasi Password</label>
+                        <div class="password-field-wrap">
+                            <input type="password" id="reg-password-confirm" class="form-control" required minlength="6" autocomplete="new-password" placeholder="Ulangi password">
+                            <button type="button" class="password-toggle-btn" data-toggle-password="reg-password-confirm" aria-label="Lihat konfirmasi password" aria-pressed="false">Lihat</button>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Daftar &amp; Masuk</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL DETAIL PRODUK -->
+<div class="modal-backdrop no-print" id="product-modal" role="dialog" aria-modal="true" aria-labelledby="product-modal-title">
+    <div class="modal-dialog">
+        <div class="modal-header">
+            <h2 id="product-modal-title">Detail Produk</h2>
+            <button type="button" class="modal-close" data-close-modal="product-modal" aria-label="Tutup detail produk">&times;</button>
+        </div>
+        <div class="modal-body" id="product-modal-body"></div>
+    </div>
+</div>
+
+<!-- MODAL PEMBAYARAN & STRUK SIMULASI -->
+<div class="modal-backdrop no-print" id="payment-modal" role="dialog" aria-modal="true" aria-labelledby="payment-modal-title">
+    <div class="modal-dialog">
+        <div class="modal-header">
+            <h2 id="payment-modal-title">Simulasi Pembayaran</h2>
+            <button type="button" class="modal-close" data-close-modal="payment-modal" aria-label="Tutup modal pembayaran">&times;</button>
+        </div>
+        <div class="modal-body" id="payment-modal-body"></div>
+    </div>
+</div>
+
+<!-- AREA KHUSUS CETAK STRUK -->
+<div id="print-receipt-area" aria-hidden="true"></div>
+
+<script>
+(() => {
+    'use strict';
+
+    const STORAGE_KEY = 'koperasi_smks_prototype_v2';
+    const DEFAULT_PRODUCT_IMAGE = 'images/default-produk.svg';
+
+    const PRODUCT_IMAGE_OPTIONS = [
+        { value: 'images/default-produk.svg', label: 'Ikon Default Koperasi (default-produk.svg)' },
+        { value: 'images/aqua.svg', label: 'Minuman / Air Mineral (aqua.svg)' },
+        { value: 'images/roti.svg', label: 'Roti & Kue (roti.svg)' },
+        { value: 'images/oreo.svg', label: 'Biskuit / Snack (oreo.svg)' },
+        { value: 'images/superstar.svg', label: 'Wafer / Cokelat (superstar.svg)' },
+        { value: 'images/voucher-wifi.svg', label: 'Layanan Digital / Voucher WiFi (voucher-wifi.svg)' }
+    ];
+
+    const ALLOWED_IMAGE_PATHS = PRODUCT_IMAGE_OPTIONS.map((opt) => opt.value);
+
+    const PRODUCT_CATEGORIES = ['Minuman', 'Makanan Ringan', 'Layanan Digital'];
+
+    const INITIAL_PRODUCTS = [
+        {
+            id: 1,
+            nama: 'Aqua 600ml',
+            kategori: 'Minuman',
+            harga: 4000,
+            stok: 30,
+            gambar: 'images/aqua.svg',
+            deskripsi: 'Air mineral kemasan botol 600ml segar dan higienis untuk kebutuhan minum harian siswa dan guru.'
+        },
+        {
+            id: 2,
+            nama: 'Roti Cokelat',
+            kategori: 'Makanan Ringan',
+            harga: 5000,
+            stok: 15,
+            gambar: 'images/roti.svg',
+            deskripsi: 'Roti lembut dengan isian pasta cokelat manis, praktis untuk sarapan atau bekal jam istirahat.'
+        },
+        {
+            id: 3,
+            nama: 'Oreo',
+            kategori: 'Makanan Ringan',
+            harga: 3000,
+            stok: 20,
+            gambar: 'images/oreo.svg',
+            deskripsi: 'Biskuit cokelat renyah dengan lapisan krim vanila favorit warga sekolah.'
+        },
+        {
+            id: 4,
+            nama: 'Superstar',
+            kategori: 'Makanan Ringan',
+            harga: 2000,
+            stok: 8,
+            gambar: 'images/superstar.svg',
+            deskripsi: 'Wafer renyah berlapis cokelat dengan harga hemat untuk camilan di sela kegiatan belajar.'
+        },
+        {
+            id: 5,
+            nama: 'Voucher WiFi',
+            kategori: 'Layanan Digital',
+            harga: 5000,
+            stok: 50,
+            gambar: 'images/voucher-wifi.svg',
+            deskripsi: 'Voucher akses internet WiFi area sekolah untuk menunjang tugas praktik dan pembelajaran digital.'
+        }
+    ];
+
+    const INITIAL_USERS = [
+        {
+            id: 1,
+            nama: 'Administrator Koperasi',
+            username: 'admin',
+            password: 'admin123',
+            role: 'admin'
+        },
+        {
+            id: 2,
+            nama: 'Pembeli Demo',
+            username: 'pembeli_demo',
+            password: 'demo123',
+            role: 'pembeli'
+        }
+    ];
+
+    const state = {
+        products: [],
+        nextProductId: 6,
+        users: [],
+        nextUserId: 3,
+        currentUserId: null,
+        cart: {},
+        orders: [],
+        nextOrderId: 1,
+        selectedMethod: 'qris',
+        activeView: 'katalog',
+        afterLoginView: null,
+        filters: {
+            search: '',
+            category: 'semua',
+            stock: 'semua'
+        }
+    };
+
+    // --- Utilities ---
+    function escapeHtml(value) {
+        return String(value ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function rupiah(amount) {
+        return 'Rp ' + Number(amount || 0).toLocaleString('id-ID');
+    }
+
+    function formatOrderCode(orderId) {
+        return 'KOP-' + String(orderId).padStart(5, '0');
+    }
+
+    function getLocalDateKey(dateObj) {
+        const d = dateObj instanceof Date ? dateObj : new Date(dateObj);
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    }
+
+    function formatDateTime(dateObj) {
+        const d = dateObj instanceof Date ? dateObj : new Date(dateObj);
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function sanitizeProductImage(path, namaProduk = '') {
+        const clean = String(path || '').trim();
+        if (ALLOWED_IMAGE_PATHS.includes(clean)) {
+            return clean;
+        }
+        const lower = String(namaProduk || '').toLowerCase();
+        if (lower.includes('aqua') || lower.includes('air')) return 'images/aqua.svg';
+        if (lower.includes('oreo')) return 'images/oreo.svg';
+        if (lower.includes('superstar')) return 'images/superstar.svg';
+        if (lower.includes('roti')) return 'images/roti.svg';
+        if (lower.includes('wifi') || lower.includes('voucher')) return 'images/voucher-wifi.svg';
+        return DEFAULT_PRODUCT_IMAGE;
+    }
+
+    function formatUserHandle(identifier) {
+        const clean = String(identifier || '').trim();
+        if (!clean) return '';
+        return clean.includes('@') ? clean : '@' + clean;
+    }
+
+    function validateAuthIdentifier(rawInput) {
+        const trimmed = String(rawInput ?? '').trim();
+        if (!trimmed) {
+            return { ok: false, message: 'Username atau Email wajib diisi.' };
+        }
+        if (/\s/.test(trimmed)) {
+            return { ok: false, message: 'Username atau Email tidak boleh mengandung spasi.' };
+        }
+        if (/[<>'"`\\;(){}[\]]/.test(trimmed)) {
+            return { ok: false, message: 'Username atau Email mengandung karakter yang tidak diizinkan.' };
+        }
+
+        const isUsername = /^[a-zA-Z0-9._-]{3,30}$/.test(trimmed) && !trimmed.startsWith('.') && !trimmed.endsWith('.');
+        const isEmail = trimmed.length <= 60 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmed);
+
+        if (!isUsername && !isEmail) {
+            return {
+                ok: false,
+                message: 'Gunakan username (3–30 karakter: huruf, angka, titik, underscore, tanpa titik di awal/akhir) atau email simulasi yang valid (maks. 60 karakter).'
+            };
+        }
+
+        return { ok: true, normalized: trimmed.toLowerCase(), isEmail };
+    }
+
+    function cloneInitialProducts() {
+        return INITIAL_PRODUCTS.map((p) => ({ ...p }));
+    }
+
+    function cloneInitialUsers() {
+        return INITIAL_USERS.map((u) => ({ ...u }));
+    }
+
+    function getCurrentUser() {
+        if (state.currentUserId === null) return null;
+        return state.users.find((u) => u.id === Number(state.currentUserId)) || null;
+    }
+
+    function isAdminUser() {
+        const user = getCurrentUser();
+        return Boolean(user && user.role === 'admin');
+    }
+
+    function getProductById(productId) {
+        return state.products.find((p) => p.id === Number(productId)) || null;
+    }
+
+    function getCartCount() {
+        return Object.values(state.cart).reduce((sum, qty) => sum + Number(qty || 0), 0);
+    }
+
+    function getUserVisibleOrders() {
+        const user = getCurrentUser();
+        if (!user) return [];
+        return state.orders.filter((o) => Number(o.userId) === Number(user.id));
+    }
+
+    // --- Persistence (localStorage) ---
+    function resetStateToDefaults() {
+        state.products = cloneInitialProducts();
+        state.nextProductId = 6;
+        state.users = cloneInitialUsers();
+        state.nextUserId = 3;
+        state.currentUserId = null;
+        state.cart = {};
+        state.orders = [];
+        state.nextOrderId = 1;
+        state.selectedMethod = 'qris';
+        state.afterLoginView = null;
+    }
+
+    function loadState() {
+        resetStateToDefaults();
+
+        try {
+            const raw = window.localStorage.getItem(STORAGE_KEY);
+            if (!raw) return;
+            const parsed = JSON.parse(raw);
+
+            if (Array.isArray(parsed.products) && parsed.products.length > 0) {
+                state.products = parsed.products
+                    .filter((p) => p && Number.isInteger(Number(p.id)) && String(p.nama || '').trim() !== '')
+                    .map((p) => ({
+                        id: Number(p.id),
+                        nama: String(p.nama).trim().slice(0, 150),
+                        kategori: PRODUCT_CATEGORIES.includes(p.kategori) ? p.kategori : 'Makanan Ringan',
+                        harga: Math.max(100, Number(p.harga) || 1000),
+                        stok: Math.max(0, Math.floor(Number(p.stok) || 0)),
+                        gambar: sanitizeProductImage(p.gambar, p.nama),
+                        deskripsi: String(p.deskripsi || '').trim()
+                    }));
+            }
+
+            const maxProdId = state.products.reduce((max, p) => Math.max(max, p.id), 0);
+            state.nextProductId = Math.max(maxProdId + 1, Number(parsed.nextProductId) || 1);
+
+            if (Array.isArray(parsed.users) && parsed.users.length > 0) {
+                const loadedUsers = parsed.users
+                    .filter((u) => u && Number.isInteger(Number(u.id)) && u.username && u.password)
+                    .map((u) => ({
+                        id: Number(u.id),
+                        nama: String(u.nama || u.username).trim().slice(0, 50),
+                        username: String(u.username).trim().toLowerCase().slice(0, 60),
+                        password: String(u.password),
+                        role: u.role === 'admin' ? 'admin' : 'pembeli'
+                    }));
+
+                // Pastikan akun demo bawaan tetap tersedia
+                INITIAL_USERS.forEach((demo) => {
+                    if (!loadedUsers.some((u) => u.username.toLowerCase() === demo.username.toLowerCase())) {
+                        loadedUsers.unshift({ ...demo });
+                    }
+                });
+                state.users = loadedUsers;
+            }
+
+            const maxUserId = state.users.reduce((max, u) => Math.max(max, u.id), 0);
+            state.nextUserId = Math.max(maxUserId + 1, Number(parsed.nextUserId) || 1);
+
+            if (parsed.currentUserId !== null && parsed.currentUserId !== undefined) {
+                const exists = state.users.some((u) => u.id === Number(parsed.currentUserId));
+                state.currentUserId = exists ? Number(parsed.currentUserId) : null;
+            }
+
+            if (parsed.cart && typeof parsed.cart === 'object') {
+                const cleanCart = {};
+                for (const [pidStr, qtyVal] of Object.entries(parsed.cart)) {
+                    const pid = Number(pidStr);
+                    const qty = Number(qtyVal);
+                    const prod = getProductById(pid);
+                    if (prod && prod.stok > 0 && Number.isInteger(qty) && qty > 0) {
+                        cleanCart[pid] = Math.min(qty, prod.stok);
+                    }
+                }
+                state.cart = cleanCart;
+            }
+
+            if (Array.isArray(parsed.orders)) {
+                state.orders = parsed.orders.map((o) => ({
+                    ...o,
+                    id: Number(o.id),
+                    userId: Number(o.userId || 2),
+                    pemesan: String(o.pemesan || 'Pembeli Demo'),
+                    username: String(o.username || 'pembeli_demo'),
+                    createdDateKey: o.createdDateKey || getLocalDateKey(new Date())
+                }));
+            }
+
+            const maxOrderId = state.orders.reduce((max, o) => Math.max(max, o.id), 0);
+            state.nextOrderId = Math.max(maxOrderId + 1, Number(parsed.nextOrderId) || 1);
+        } catch (_err) {
+            // Gunakan state awal bila localStorage tidak tersedia / rusak
+        }
+    }
+
+    function saveState() {
+        try {
+            window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                products: state.products,
+                nextProductId: state.nextProductId,
+                users: state.users,
+                nextUserId: state.nextUserId,
+                currentUserId: state.currentUserId,
+                cart: state.cart,
+                orders: state.orders,
+                nextOrderId: state.nextOrderId
+            }));
+        } catch (_err) {
+            // Abaikan bila mode privasi ketat membatasi localStorage
+        }
+    }
+
+    // --- Badges & Helpers ---
+    function getOrderBadge(status) {
+        const map = {
+            menunggu: { label: 'Menunggu', cls: 'badge-warning' },
+            diproses: { label: 'Diproses', cls: 'badge-info' },
+            selesai: { label: 'Selesai', cls: 'badge-success' },
+            dibatalkan: { label: 'Dibatalkan', cls: 'badge-danger' }
+        };
+        return map[status] || { label: status, cls: 'badge-neutral' };
+    }
+
+    function getPaymentBadge(status) {
+        const map = {
+            menunggu: { label: 'Menunggu Bayar', cls: 'badge-warning' },
+            berhasil: { label: 'Berhasil', cls: 'badge-success' },
+            gagal: { label: 'Gagal', cls: 'badge-danger' }
+        };
+        return map[status] || { label: status, cls: 'badge-neutral' };
+    }
+
+    function getStockMeta(stok) {
+        if (stok <= 0) return { cls: 'badge-danger', label: 'Habis', detail: 'Stok Habis' };
+        if (stok <= 10) return { cls: 'badge-warning', label: `Menipis (${stok})`, detail: `Stok Menipis: ${stok} unit` };
+        return { cls: 'badge-success', label: `Stok: ${stok}`, detail: `Tersedia: ${stok} unit` };
+    }
+
+    // --- Toast ---
+    let toastTimer = null;
+    function showToast(type, message) {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const allowedTypes = ['success', 'warning', 'error', 'info'];
+        const safeType = allowedTypes.includes(type) ? type : 'info';
+
+        container.innerHTML = `
+            <div class="alert alert-${safeType} toast-alert" role="status">
+                <span>${escapeHtml(message)}</span>
+                <button type="button" class="toast-close" aria-label="Tutup notifikasi">&times;</button>
+            </div>
+        `;
+        const closeBtn = container.querySelector('.toast-close');
+        if (closeBtn) {
+            closeBtn.addEventListener('click', () => {
+                container.innerHTML = '';
+            });
+        }
+
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+            container.innerHTML = '';
+        }, 5500);
+    }
+
+    // --- UI Sync (Navbar, Hero, Counters) ---
+    function updateAuthUI() {
+        const user = getCurrentUser();
+        const adminBtn = document.getElementById('nav-admin-btn');
+        const userChip = document.getElementById('nav-user-chip');
+        const userNameEl = document.getElementById('nav-user-name');
+        const userRoleEl = document.getElementById('nav-user-role');
+        const loginBtn = document.getElementById('nav-login-btn');
+        const logoutBtn = document.getElementById('nav-logout-btn');
+
+        const heroDot = document.getElementById('hero-session-dot');
+        const heroText = document.getElementById('hero-session-text');
+        const heroBuyerBtn = document.getElementById('hero-demo-buyer-btn');
+        const heroAdminBtn = document.getElementById('hero-demo-admin-btn');
+
+        if (user) {
+            if (adminBtn) adminBtn.style.display = user.role === 'admin' ? 'inline-flex' : 'none';
+            if (userChip) userChip.style.display = 'inline-flex';
+            if (userNameEl) userNameEl.textContent = user.nama;
+            if (userRoleEl) userRoleEl.textContent = user.role;
+            if (loginBtn) loginBtn.style.display = 'none';
+            if (logoutBtn) logoutBtn.style.display = 'inline-flex';
+
+            if (heroDot) heroDot.classList.remove('guest');
+            if (heroText) heroText.textContent = `Masuk sebagai ${user.nama} (${formatUserHandle(user.username)}) • Peran: ${user.role}`;
+            if (heroBuyerBtn) heroBuyerBtn.style.display = user.role === 'pembeli' ? 'none' : 'inline-flex';
+            if (heroAdminBtn) heroAdminBtn.style.display = user.role === 'admin' ? 'none' : 'inline-flex';
+        } else {
+            if (adminBtn) adminBtn.style.display = 'none';
+            if (userChip) userChip.style.display = 'none';
+            if (loginBtn) loginBtn.style.display = 'inline-flex';
+            if (logoutBtn) logoutBtn.style.display = 'none';
+
+            if (heroDot) heroDot.classList.add('guest');
+            if (heroText) heroText.textContent = 'Belum masuk • Wajib masuk sebelum checkout';
+            if (heroBuyerBtn) heroBuyerBtn.style.display = 'inline-flex';
+            if (heroAdminBtn) heroAdminBtn.style.display = 'inline-flex';
+        }
+
+        updateCounters();
+    }
+
+    function updateCounters() {
+        const cartCount = getCartCount();
+        const badge = document.getElementById('cart-badge');
+        const heroCount = document.getElementById('hero-cart-count');
+        const secCount = document.getElementById('section-cart-count');
+        const navOrderCount = document.getElementById('nav-order-count');
+
+        if (badge) badge.textContent = String(cartCount);
+        if (heroCount) heroCount.textContent = String(cartCount);
+        if (secCount) secCount.textContent = String(cartCount);
+        if (navOrderCount) navOrderCount.textContent = String(getUserVisibleOrders().length);
+    }
+
+    function refreshAllViews() {
+        updateAuthUI();
+        renderCatalog();
+        renderCart();
+        renderOrders();
+        if (isAdminUser()) {
+            renderAdminDashboard();
+        }
+    }
+
+    // --- Navigation & Views ---
+    function switchView(viewName) {
+        const validViews = ['katalog', 'keranjang', 'pesanan', 'admin', 'privasi', 'ketentuan'];
+        if (!validViews.includes(viewName)) return;
+
+        if (viewName === 'admin' && !isAdminUser()) {
+            showToast('error', 'Akses ditolak. Panel Admin hanya tersedia untuk akun dengan peran admin.');
+            openAuthModal('login', 'admin');
+            return;
+        }
+
+        state.activeView = viewName;
+
+        document.querySelectorAll('.view-section').forEach((sec) => {
+            sec.classList.toggle('active-view', sec.id === 'view-' + viewName);
+        });
+
+        document.querySelectorAll('[data-view-target]').forEach((btn) => {
+            if (btn.classList.contains('nav-item-btn')) {
+                btn.classList.toggle('active', btn.getAttribute('data-view-target') === viewName);
+            }
+        });
+
+        const navLinks = document.getElementById('main-nav');
+        const navToggle = document.getElementById('nav-toggle-btn');
+        if (navLinks && navToggle) {
+            navLinks.classList.remove('open');
+            navToggle.setAttribute('aria-expanded', 'false');
+        }
+
+        if (viewName === 'katalog') renderCatalog();
+        if (viewName === 'keranjang') renderCart();
+        if (viewName === 'pesanan') renderOrders();
+        if (viewName === 'admin') renderAdminDashboard();
+
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // --- Authentication (Login, Register, Demo Quick Login, Logout) ---
+    function clearAuthModalAlert() {
+        const alertEl = document.getElementById('auth-modal-alert');
+        if (alertEl) alertEl.innerHTML = '';
+    }
+
+    function resetAuthPasswordVisibility() {
+        ['login-password', 'reg-password', 'reg-password-confirm'].forEach((inputId) => {
+            const input = document.getElementById(inputId);
+            if (input) input.type = 'password';
+        });
+        document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
+            btn.textContent = 'Lihat';
+            btn.setAttribute('aria-pressed', 'false');
+            btn.setAttribute('aria-label', 'Lihat password');
+        });
+    }
+
+    function togglePasswordVisibility(targetInputId, toggleBtn) {
+        const input = document.getElementById(targetInputId);
+        if (!input || !toggleBtn) return;
+        const shouldShow = input.type === 'password';
+        input.type = shouldShow ? 'text' : 'password';
+        toggleBtn.textContent = shouldShow ? 'Sembunyikan' : 'Lihat';
+        toggleBtn.setAttribute('aria-pressed', shouldShow ? 'true' : 'false');
+        toggleBtn.setAttribute('aria-label', shouldShow ? 'Sembunyikan password' : 'Lihat password');
+    }
+
+    function setAuthTab(tabName) {
+        const isRegister = tabName === 'register';
+        const tabLogin = document.getElementById('auth-tab-login');
+        const tabReg = document.getElementById('auth-tab-register');
+        const panelLogin = document.getElementById('auth-panel-login');
+        const panelReg = document.getElementById('auth-panel-register');
+
+        if (tabLogin) {
+            tabLogin.classList.toggle('active', !isRegister);
+            tabLogin.setAttribute('aria-selected', !isRegister ? 'true' : 'false');
+        }
+        if (tabReg) {
+            tabReg.classList.toggle('active', isRegister);
+            tabReg.setAttribute('aria-selected', isRegister ? 'true' : 'false');
+        }
+        if (panelLogin) panelLogin.style.display = isRegister ? 'none' : 'block';
+        if (panelReg) panelReg.style.display = isRegister ? 'block' : 'none';
+        clearAuthModalAlert();
+        resetAuthPasswordVisibility();
+    }
+
+    function showAuthModalAlert(type, msg) {
+        const alertEl = document.getElementById('auth-modal-alert');
+        if (!alertEl) return;
+        alertEl.innerHTML = `<div class="alert alert-${escapeHtml(type)}" style="margin-bottom:12px;font-size:0.86rem;">${escapeHtml(msg)}</div>`;
+    }
+
+    function openAuthModal(tabName = 'login', afterView = null) {
+        state.afterLoginView = afterView;
+        setAuthTab(tabName);
+        openModal('auth-modal');
+    }
+
+    function completeLogin(user, customMessage) {
+        state.currentUserId = user.id;
+        saveState();
+        clearAuthModalAlert();
+        resetAuthPasswordVisibility();
+        closeModal('auth-modal');
+
+        const targetView = state.afterLoginView;
+        state.afterLoginView = null;
+
+        refreshAllViews();
+        showToast('success', customMessage || `Selamat datang, ${user.nama} (${user.role})!`);
+
+        if (targetView === 'admin' && user.role === 'admin') {
+            switchView('admin');
+        } else if (targetView && targetView !== 'admin') {
+            switchView(targetView);
+        } else if (user.role === 'admin' && state.activeView === 'katalog') {
+            switchView('admin');
+        }
+    }
+
+    function quickLoginDemo(role) {
+        const targetUsername = role === 'admin' ? 'admin' : 'pembeli_demo';
+        let demoUser = state.users.find((u) => u.username.toLowerCase() === targetUsername);
+        if (!demoUser) {
+            const template = INITIAL_USERS.find((u) => u.username === targetUsername);
+            if (!template) return;
+            demoUser = { ...template, id: state.nextUserId++ };
+            state.users.push(demoUser);
+        }
+        const label = role === 'admin' ? 'Admin Demo' : 'Pembeli Demo';
+        completeLogin(demoUser, `Berhasil masuk sebagai ${label} (${demoUser.nama}).`);
+    }
+
+    function handleLoginSubmit(event) {
+        event.preventDefault();
+        const usernameEl = document.getElementById('login-username');
+        const passwordEl = document.getElementById('login-password');
+        const rawIdentifier = String(usernameEl ? usernameEl.value : '').trim();
+        const password = String(passwordEl ? passwordEl.value : '');
+
+        if (!rawIdentifier || !password) {
+            showAuthModalAlert('error', 'Username/Email dan password wajib diisi.');
+            return;
+        }
+
+        const idCheck = validateAuthIdentifier(rawIdentifier);
+        if (!idCheck.ok) {
+            showAuthModalAlert('error', idCheck.message);
+            return;
+        }
+
+        const matched = state.users.find(
+            (u) => u.username.toLowerCase() === idCheck.normalized && u.password === password
+        );
+
+        if (!matched) {
+            showAuthModalAlert('error', 'Username/Email atau password salah. Coba akun demo atau daftar akun simulasi baru.');
+            return;
+        }
+
+        if (usernameEl) usernameEl.value = '';
+        if (passwordEl) passwordEl.value = '';
+        completeLogin(matched);
+    }
+
+    function handleRegisterSubmit(event) {
+        event.preventDefault();
+        const namaEl = document.getElementById('reg-nama');
+        const usernameEl = document.getElementById('reg-username');
+        const passwordEl = document.getElementById('reg-password');
+        const confirmEl = document.getElementById('reg-password-confirm');
+
+        const nama = String(namaEl ? namaEl.value : '').trim();
+        const rawIdentifier = String(usernameEl ? usernameEl.value : '').trim();
+        const password = String(passwordEl ? passwordEl.value : '');
+        const confirmPassword = String(confirmEl ? confirmEl.value : '');
+
+        if (nama.length < 2 || nama.length > 50) {
+            showAuthModalAlert('error', 'Nama wajib diisi (2 hingga 50 karakter).');
+            return;
+        }
+
+        const idCheck = validateAuthIdentifier(rawIdentifier);
+        if (!idCheck.ok) {
+            showAuthModalAlert('error', idCheck.message);
+            return;
+        }
+
+        if (password.length < 6) {
+            showAuthModalAlert('error', 'Password minimal 6 karakter.');
+            return;
+        }
+
+        if (password !== confirmPassword) {
+            showAuthModalAlert('error', 'Konfirmasi password tidak cocok dengan password.');
+            return;
+        }
+
+        const duplicate = state.users.some((u) => u.username.toLowerCase() === idCheck.normalized);
+        if (duplicate) {
+            showAuthModalAlert('warning', `Akun "${idCheck.normalized}" sudah terdaftar. Gunakan username/email lain atau silakan masuk.`);
+            return;
+        }
+
+        const newUser = {
+            id: state.nextUserId++,
+            nama,
+            username: idCheck.normalized,
+            password,
+            role: 'pembeli'
+        };
+        state.users.push(newUser);
+
+        if (namaEl) namaEl.value = '';
+        if (usernameEl) usernameEl.value = '';
+        if (passwordEl) passwordEl.value = '';
+        if (confirmEl) confirmEl.value = '';
+
+        completeLogin(newUser, `Akun simulasi "${newUser.nama}" (${newUser.username}) berhasil didaftarkan dan otomatis masuk.`);
+    }
+
+    function logoutUser() {
+        const user = getCurrentUser();
+        if (!user) return;
+        if (!window.confirm(`Keluar dari akun "${user.nama}"?`)) return;
+
+        state.currentUserId = null;
+        saveState();
+        refreshAllViews();
+
+        if (state.activeView === 'admin') {
+            switchView('katalog');
+        }
+        showToast('info', 'Anda telah keluar dari sesi simulasi.');
+    }
+
+    // --- Catalog Rendering & Filtering ---
+    function getFilteredProducts() {
+        const q = state.filters.search.trim().toLowerCase();
+        const cat = state.filters.category;
+        const stockFilter = state.filters.stock;
+
+        return state.products.filter((p) => {
+            const matchSearch = !q ||
+                p.nama.toLowerCase().includes(q) ||
+                p.deskripsi.toLowerCase().includes(q) ||
+                p.kategori.toLowerCase().includes(q);
+            const matchCat = cat === 'semua' || p.kategori === cat;
+            let matchStock = true;
+            if (stockFilter === 'tersedia') matchStock = p.stok > 0;
+            else if (stockFilter === 'menipis') matchStock = p.stok > 0 && p.stok <= 10;
+            return matchSearch && matchCat && matchStock;
+        });
+    }
+
+    function renderCatalog() {
+        const grid = document.getElementById('catalog-grid');
+        const countLabel = document.getElementById('catalog-count-label');
+        if (!grid) return;
+
+        const filtered = getFilteredProducts();
+        if (countLabel) {
+            countLabel.textContent = `Menampilkan ${filtered.length} dari ${state.products.length} produk koperasi`;
+        }
+
+        document.querySelectorAll('[data-chip-cat]').forEach((chip) => {
+            chip.classList.toggle('active', chip.getAttribute('data-chip-cat') === state.filters.category);
+        });
+
+        if (filtered.length === 0) {
+            grid.innerHTML = `
+                <div class="card empty-state" style="grid-column:1 / -1;">
+                    <h3 style="margin:0;">Produk tidak ditemukan</h3>
+                    <p>Tidak ada produk yang cocok dengan kata kunci atau filter yang dipilih.</p>
+                    <button type="button" class="btn btn-outline btn-sm" id="empty-reset-filter">Reset Filter</button>
+                </div>
+            `;
+            const emptyReset = document.getElementById('empty-reset-filter');
+            if (emptyReset) emptyReset.addEventListener('click', resetFilters);
+            return;
+        }
+
+        grid.innerHTML = filtered.map((item) => {
+            const stockMeta = getStockMeta(item.stok);
+            const disabledAttr = item.stok <= 0 ? 'disabled' : '';
+            const imgSrc = sanitizeProductImage(item.gambar, item.nama);
+            return `
+                <article class="product-card">
+                    <div class="product-thumb" style="cursor:pointer;" data-open-detail="${item.id}">
+                        <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.nama)}" onerror="this.onerror=null;this.src='${DEFAULT_PRODUCT_IMAGE}';">
+                    </div>
+                    <div class="product-body">
+                        <span class="product-category">${escapeHtml(item.kategori)}</span>
+                        <h3 class="product-title">${escapeHtml(item.nama)}</h3>
+                        <p class="product-desc">${escapeHtml(item.deskripsi || 'Tersedia di Koperasi Sekolah SMKS Kristen 1 Tomohon.')}</p>
+                        <div class="product-meta">
+                            <span class="product-price">${rupiah(item.harga)}</span>
+                            <span class="badge ${stockMeta.cls}">${escapeHtml(stockMeta.label)}</span>
+                        </div>
+                        <div class="product-actions">
+                            <button type="button" class="btn btn-outline btn-sm" style="flex:1;" data-open-detail="${item.id}">
+                                Detail
+                            </button>
+                            <button type="button" class="btn btn-primary btn-sm" style="flex:1;" data-add-cart="${item.id}" ${disabledAttr}>
+                                + Keranjang
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }).join('');
+    }
+
+    function resetFilters() {
+        state.filters.search = '';
+        state.filters.category = 'semua';
+        state.filters.stock = 'semua';
+
+        const searchEl = document.getElementById('filter-search');
+        const catEl = document.getElementById('filter-category');
+        const stockEl = document.getElementById('filter-stock');
+        if (searchEl) searchEl.value = '';
+        if (catEl) catEl.value = 'semua';
+        if (stockEl) stockEl.value = 'semua';
+
+        renderCatalog();
+    }
+
+    // --- Cart Operations ---
+    function sanitizeCartAgainstStock() {
+        let changed = false;
+        for (const [pidStr, qtyVal] of Object.entries(state.cart)) {
+            const prod = getProductById(Number(pidStr));
+            if (!prod || prod.stok <= 0) {
+                delete state.cart[pidStr];
+                changed = true;
+            } else if (Number(qtyVal) > prod.stok) {
+                state.cart[pidStr] = prod.stok;
+                changed = true;
+            }
+        }
+        return changed;
+    }
+
+    function addToCart(productId, qtyToAdd = 1) {
+        const prod = getProductById(productId);
+        if (!prod) {
+            showToast('error', 'Produk tidak ditemukan.');
+            return false;
+        }
+        if (prod.stok <= 0) {
+            showToast('warning', `Stok produk "${prod.nama}" sedang habis.`);
+            return false;
+        }
+
+        const currentQty = Number(state.cart[prod.id] || 0);
+        const requested = currentQty + Math.max(1, Number(qtyToAdd) || 1);
+
+        if (requested > prod.stok) {
+            state.cart[prod.id] = prod.stok;
+            saveState();
+            updateCounters();
+            if (state.activeView === 'keranjang') renderCart();
+            showToast('warning', `Jumlah "${prod.nama}" disesuaikan ke batas stok tersedia (${prod.stok} unit).`);
+            return true;
+        }
+
+        state.cart[prod.id] = requested;
+        saveState();
+        updateCounters();
+        if (state.activeView === 'keranjang') renderCart();
+        showToast('success', `"${prod.nama}" ditambahkan ke keranjang (${requested} unit).`);
+        return true;
+    }
+
+    function updateCartQty(productId, delta) {
+        const prod = getProductById(productId);
+        if (!prod) return;
+
+        const currentQty = Number(state.cart[prod.id] || 0);
+        const nextQty = currentQty + delta;
+
+        if (nextQty <= 0) {
+            delete state.cart[prod.id];
+            saveState();
+            updateCounters();
+            renderCart();
+            showToast('info', `"${prod.nama}" dihapus dari keranjang.`);
+            return;
+        }
+
+        if (nextQty > prod.stok) {
+            state.cart[prod.id] = prod.stok;
+            saveState();
+            updateCounters();
+            renderCart();
+            showToast('warning', `Maksimal pembelian "${prod.nama}" sesuai stok tersedia (${prod.stok} unit).`);
+            return;
+        }
+
+        state.cart[prod.id] = nextQty;
+        saveState();
+        updateCounters();
+        renderCart();
+    }
+
+    function removeFromCart(productId) {
+        const prod = getProductById(productId);
+        delete state.cart[productId];
+        saveState();
+        updateCounters();
+        renderCart();
+        if (prod) {
+            showToast('info', `"${prod.nama}" dihapus dari keranjang.`);
+        }
+    }
+
+    function clearCart() {
+        if (getCartCount() === 0) return;
+        if (!window.confirm('Kosongkan seluruh isi keranjang belanja?')) return;
+        state.cart = {};
+        saveState();
+        updateCounters();
+        renderCart();
+        showToast('info', 'Keranjang belanja berhasil dikosongkan.');
+    }
+
+    function renderCart() {
+        const container = document.getElementById('cart-content');
+        if (!container) return;
+
+        if (sanitizeCartAgainstStock()) {
+            saveState();
+            updateCounters();
+        }
+
+        const rows = [];
+        let grandTotal = 0;
+        let totalUnits = 0;
+
+        for (const [pidStr, qtyVal] of Object.entries(state.cart)) {
+            const prod = getProductById(Number(pidStr));
+            if (!prod || prod.stok <= 0) continue;
+            const qty = Math.min(Number(qtyVal), prod.stok);
+            const subtotal = prod.harga * qty;
+            grandTotal += subtotal;
+            totalUnits += qty;
+            rows.push({ prod, qty, subtotal });
+        }
+
+        if (rows.length === 0) {
+            container.innerHTML = `
+                <div class="card empty-state">
+                    <h2 style="margin:0;">Keranjang Belanja Kosong</h2>
+                    <p>Belum ada produk yang dipilih. Silakan pilih produk dari katalog koperasi terlebih dahulu.</p>
+                    <button type="button" class="btn btn-primary" data-view-target="katalog">Jelajahi Katalog Produk</button>
+                </div>
+            `;
+            return;
+        }
+
+        const user = getCurrentUser();
+        const methodInfoText = state.selectedMethod === 'qris'
+            ? 'Simulasi QRIS: Kode QR simulasi akan ditampilkan untuk menguji skenario pembayaran berhasil atau gagal.'
+            : 'Tunai di Koperasi: Pesanan dicatat dengan status menunggu dan dapat disimulasikan konfirmasi pembayarannya.';
+
+        const checkoutActionBlock = user ? `
+            <div style="font-size:0.9rem;color:var(--muted);margin-bottom:14px;padding:10px 12px;background:#f7faf8;border-radius:9px;border:1px solid var(--border);">
+                Pemesan: <strong style="color:var(--text);">${escapeHtml(user.nama)}</strong> (<code>${escapeHtml(user.username)}</code> • ${escapeHtml(user.role)})
+            </div>
+
+            <div class="form-group">
+                <label>Pilih Metode Pembayaran</label>
+                <div class="method-options">
+                    <label class="method-option">
+                        <input type="radio" name="checkout_metode" value="qris" ${state.selectedMethod === 'qris' ? 'checked' : ''}>
+                        <div>
+                            <strong>Simulasi QRIS</strong><br>
+                            <small style="color:var(--muted);">Pembayaran digital QR simulasi</small>
+                        </div>
+                    </label>
+                    <label class="method-option">
+                        <input type="radio" name="checkout_metode" value="tunai" ${state.selectedMethod === 'tunai' ? 'checked' : ''}>
+                        <div>
+                            <strong>Tunai di Koperasi</strong><br>
+                            <small style="color:var(--muted);">Bayar langsung di kasir koperasi sekolah</small>
+                        </div>
+                    </label>
+                </div>
+                <div class="alert alert-info" id="checkout-method-note" style="font-size:0.84rem;margin-bottom:0;">
+                    ${escapeHtml(methodInfoText)}
+                </div>
+            </div>
+
+            <div style="border-top:1px solid var(--border);padding-top:14px;margin:16px 0;">
+                <div style="display:flex;justify-content:space-between;font-size:0.92rem;color:var(--muted);margin-bottom:6px;">
+                    <span>Total Item</span>
+                    <span>${totalUnits} unit</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:1.22rem;">
+                    <strong>Total Pembayaran</strong>
+                    <strong style="color:var(--primary);">${rupiah(grandTotal)}</strong>
+                </div>
+            </div>
+
+            <button type="button" class="btn btn-primary btn-block" id="create-order-btn">
+                Buat Pesanan Simulasi
+            </button>
+        ` : `
+            <div class="alert alert-warning" style="font-size:0.88rem;margin-bottom:14px;">
+                <strong>Login Diperlukan:</strong> Silakan masuk terlebih dahulu sebelum melanjutkan checkout. Isi keranjang Anda tetap tersimpan.
+            </div>
+
+            <div style="border-top:1px solid var(--border);padding-top:14px;margin:14px 0;">
+                <div style="display:flex;justify-content:space-between;font-size:0.92rem;color:var(--muted);margin-bottom:6px;">
+                    <span>Total Item</span>
+                    <span>${totalUnits} unit</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;font-size:1.22rem;">
+                    <strong>Estimasi Total</strong>
+                    <strong style="color:var(--primary);">${rupiah(grandTotal)}</strong>
+                </div>
+            </div>
+
+            <div style="display:grid;gap:8px;">
+                <button type="button" class="btn btn-primary btn-block" id="checkout-login-btn">
+                    Masuk / Daftar untuk Checkout
+                </button>
+                <button type="button" class="btn btn-outline btn-block" id="checkout-quick-buyer-btn">
+                    Masuk Cepat sebagai Pembeli Demo
+                </button>
+            </div>
+        `;
+
+        container.innerHTML = `
+            <div class="grid-checkout">
+                <div class="card">
+                    <div class="section-header" style="margin-bottom:14px;">
+                        <h2 style="font-size:1.12rem;margin:0;">Daftar Item (${totalUnits} unit)</h2>
+                        <button type="button" class="btn btn-outline btn-sm" id="clear-cart-btn">Kosongkan Keranjang</button>
+                    </div>
+
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Produk</th>
+                                    <th>Harga</th>
+                                    <th>Jumlah</th>
+                                    <th>Subtotal</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${rows.map(({ prod, qty, subtotal }) => {
+                                    const imgSrc = sanitizeProductImage(prod.gambar, prod.nama);
+                                    return `
+                                        <tr>
+                                            <td>
+                                                <div style="display:flex;align-items:center;gap:10px;min-width:155px;">
+                                                    <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(prod.nama)}" onerror="this.onerror=null;this.src='${DEFAULT_PRODUCT_IMAGE}';" style="width:42px;height:42px;object-fit:contain;border-radius:8px;background:#f8fbf9;border:1px solid var(--border);padding:3px;flex-shrink:0;">
+                                                    <div>
+                                                        <strong>${escapeHtml(prod.nama)}</strong><br>
+                                                        <small style="color:var(--muted);">Stok tersedia: ${prod.stok}</small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td style="white-space:nowrap;">${rupiah(prod.harga)}</td>
+                                            <td>
+                                                <div class="qty-stepper" aria-label="Atur jumlah ${escapeHtml(prod.nama)}">
+                                                    <button type="button" data-cart-dec="${prod.id}" aria-label="Kurangi jumlah">&minus;</button>
+                                                    <span class="qty-val">${qty}</span>
+                                                    <button type="button" data-cart-inc="${prod.id}" aria-label="Tambah jumlah" ${qty >= prod.stok ? 'disabled' : ''}>+</button>
+                                                </div>
+                                            </td>
+                                            <td style="white-space:nowrap;"><strong>${rupiah(subtotal)}</strong></td>
+                                            <td>
+                                                <button type="button" class="btn btn-danger btn-sm" data-cart-remove="${prod.id}">Hapus</button>
+                                            </td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <aside class="card">
+                    <h2 style="margin-top:0;font-size:1.15rem;">Checkout Simulasi</h2>
+                    ${checkoutActionBlock}
+                </aside>
+            </div>
+        `;
+
+        const clearBtn = document.getElementById('clear-cart-btn');
+        if (clearBtn) clearBtn.addEventListener('click', clearCart);
+
+        container.querySelectorAll('input[name="checkout_metode"]').forEach((radio) => {
+            radio.addEventListener('change', (ev) => {
+                state.selectedMethod = ev.target.value === 'tunai' ? 'tunai' : 'qris';
+                const noteEl = document.getElementById('checkout-method-note');
+                if (noteEl) {
+                    noteEl.textContent = state.selectedMethod === 'qris'
+                        ? 'Simulasi QRIS: Kode QR simulasi akan ditampilkan untuk menguji skenario pembayaran berhasil atau gagal.'
+                        : 'Tunai di Koperasi: Pesanan dicatat dengan status menunggu dan dapat disimulasikan konfirmasi pembayarannya.';
+                }
+            });
+        });
+
+        const createOrderBtn = document.getElementById('create-order-btn');
+        if (createOrderBtn) createOrderBtn.addEventListener('click', createSimulatedOrder);
+
+        const checkoutLoginBtn = document.getElementById('checkout-login-btn');
+        if (checkoutLoginBtn) {
+            checkoutLoginBtn.addEventListener('click', () => openAuthModal('login', 'keranjang'));
+        }
+
+        const checkoutQuickBuyerBtn = document.getElementById('checkout-quick-buyer-btn');
+        if (checkoutQuickBuyerBtn) {
+            checkoutQuickBuyerBtn.addEventListener('click', () => {
+                state.afterLoginView = 'keranjang';
+                quickLoginDemo('pembeli');
+            });
+        }
+    }
+
+    // --- Core Order & Stock Synchronization ---
+    function syncOrderStatusAndStock(order, targetOrderStatus, options = {}) {
+        const { onlyFromPending = false } = options;
+        const allowedStatuses = ['menunggu', 'diproses', 'selesai', 'dibatalkan'];
+        if (!allowedStatuses.includes(targetOrderStatus)) {
+            return { ok: false, message: 'Status pesanan tidak valid.' };
+        }
+
+        if (onlyFromPending && (order.paymentStatus !== 'menunggu' || order.orderStatus === 'dibatalkan')) {
+            return { ok: false, message: `Status pembayaran pesanan ${order.kode} sudah diproses sebelumnya.` };
+        }
+
+        let targetPaymentStatus = 'menunggu';
+        if (targetOrderStatus === 'dibatalkan') {
+            targetPaymentStatus = 'gagal';
+        } else if (targetOrderStatus === 'diproses' || targetOrderStatus === 'selesai') {
+            targetPaymentStatus = 'berhasil';
+        }
+
+        const prevPaid = order.paymentStatus === 'berhasil';
+        const nextPaid = targetPaymentStatus === 'berhasil';
+        let stockAction = 'none';
+
+        // Belum berhasil -> berhasil: cek dan kurangi stok
+        if (!prevPaid && nextPaid) {
+            for (const item of order.items) {
+                const prod = getProductById(item.productId);
+                if (!prod || prod.stok < item.qty) {
+                    const sisa = prod ? prod.stok : 0;
+                    return {
+                        ok: false,
+                        message: `Stok produk "${item.nama}" tidak mencukupi (tersisa ${sisa} unit) untuk memproses pesanan ${order.kode}.`
+                    };
+                }
+            }
+            for (const item of order.items) {
+                const prod = getProductById(item.productId);
+                if (prod) prod.stok -= item.qty;
+            }
+            stockAction = 'deducted';
+        }
+
+        // Sudah berhasil -> dibatalkan / menunggu: kembalikan stok otomatis
+        if (prevPaid && !nextPaid) {
+            for (const item of order.items) {
+                const prod = getProductById(item.productId);
+                if (prod) prod.stok += item.qty;
+            }
+            stockAction = 'restored';
+        }
+
+        order.orderStatus = targetOrderStatus;
+        order.paymentStatus = targetPaymentStatus;
+        if (nextPaid) {
+            if (!order.tanggalBayar) {
+                order.tanggalBayar = formatDateTime(new Date());
+            }
+        } else {
+            order.tanggalBayar = null;
+        }
+
+        sanitizeCartAgainstStock();
+        saveState();
+        refreshAllViews();
+
+        return { ok: true, stockAction, targetPaymentStatus };
+    }
+
+    function createSimulatedOrder() {
+        const user = getCurrentUser();
+        if (!user) {
+            showToast('warning', 'Silakan masuk terlebih dahulu sebelum melanjutkan checkout.');
+            openAuthModal('login', 'keranjang');
+            return;
+        }
+
+        const entries = Object.entries(state.cart);
+        if (entries.length === 0) {
+            showToast('warning', 'Keranjang belanja kosong.');
+            return;
+        }
+
+        const orderItems = [];
+        let totalHarga = 0;
+
+        for (const [pidStr, qtyVal] of entries) {
+            const prod = getProductById(Number(pidStr));
+            const qty = Number(qtyVal);
+            if (!prod || qty <= 0) {
+                showToast('error', 'Terdapat produk tidak valid di keranjang.');
+                return;
+            }
+            if (prod.stok < qty) {
+                showToast('error', `Stok "${prod.nama}" tidak mencukupi (tersedia: ${prod.stok} unit).`);
+                renderCart();
+                return;
+            }
+            const subtotal = prod.harga * qty;
+            totalHarga += subtotal;
+            orderItems.push({
+                productId: prod.id,
+                nama: prod.nama,
+                harga: prod.harga,
+                qty,
+                subtotal
+            });
+        }
+
+        const now = new Date();
+        const orderId = state.nextOrderId++;
+        const newOrder = {
+            id: orderId,
+            userId: user.id,
+            kode: formatOrderCode(orderId),
+            tanggalPesan: formatDateTime(now),
+            createdDateKey: getLocalDateKey(now),
+            tanggalBayar: null,
+            pemesan: user.nama,
+            username: user.username,
+            metode: state.selectedMethod,
+            paymentStatus: 'menunggu',
+            orderStatus: 'menunggu',
+            totalHarga,
+            items: orderItems
+        };
+
+        state.orders.push(newOrder);
+        state.cart = {};
+        saveState();
+        refreshAllViews();
+
+        showToast('success', `Pesanan ${newOrder.kode} berhasil dibuat (status: Menunggu). Silakan selesaikan simulasi pembayaran.`);
+        openPaymentModal(newOrder.id);
+    }
+
+    function processSimulatedPayment(orderId, result) {
+        const order = state.orders.find((o) => o.id === Number(orderId));
+        if (!order) return;
+
+        const targetStatus = result === 'berhasil' ? 'diproses' : 'dibatalkan';
+        const res = syncOrderStatusAndStock(order, targetStatus, { onlyFromPending: true });
+
+        if (!res.ok) {
+            const modalAlert = document.getElementById('payment-modal-alert');
+            if (modalAlert) {
+                modalAlert.innerHTML = `<div class="alert alert-error" style="margin-bottom:14px;">${escapeHtml(res.message)}</div>`;
+            }
+            showToast('error', res.message);
+            return;
+        }
+
+        if (result === 'berhasil') {
+            showToast('success', `Pembayaran simulasi ${order.kode} berhasil! Stok produk berkurang otomatis dan pesanan diproses.`);
+        } else {
+            showToast('warning', `Pembayaran simulasi ${order.kode} ditandai gagal dan pesanan dibatalkan. Stok produk tidak berkurang.`);
+        }
+
+        openPaymentModal(order.id);
+    }
+
+    // --- Admin Dashboard (Stats, Incoming Orders, Product & Stock CRUD) ---
+    function renderAdminDashboard() {
+        const container = document.getElementById('admin-dashboard-content');
+        if (!container) return;
+
+        if (!isAdminUser()) {
+            container.innerHTML = `
+                <div class="card empty-state">
+                    <h2 style="margin:0;">Akses Khusus Admin</h2>
+                    <p>Masuk menggunakan akun Admin Demo untuk mengelola pesanan, produk, dan stok koperasi.</p>
+                    <button type="button" class="btn btn-primary" id="admin-quick-signin">Masuk sebagai Admin Demo</button>
+                </div>
+            `;
+            const btn = document.getElementById('admin-quick-signin');
+            if (btn) btn.addEventListener('click', () => quickLoginDemo('admin'));
+            return;
+        }
+
+        const todayKey = getLocalDateKey(new Date());
+        let pendapatanHariIni = 0;
+        let transaksiHariIni = 0;
+        let transaksiBerhasil = 0;
+        let transaksiMenunggu = 0;
+
+        state.orders.forEach((o) => {
+            if (o.paymentStatus === 'berhasil' && o.orderStatus !== 'dibatalkan') {
+                transaksiBerhasil++;
+                if (o.createdDateKey === todayKey) {
+                    pendapatanHariIni += Number(o.totalHarga || 0);
+                    transaksiHariIni++;
+                }
+            } else if (o.paymentStatus === 'menunggu') {
+                transaksiMenunggu++;
+            }
+        });
+
+        const totalProduk = state.products.length;
+        const totalUnitStok = state.products.reduce((sum, p) => sum + Number(p.stok || 0), 0);
+        const lowStockProducts = state.products.filter((p) => p.stok <= 10);
+        const sortedOrders = [...state.orders].sort((a, b) => b.id - a.id);
+
+        const lowStockAlertHtml = lowStockProducts.length > 0 ? `
+            <div class="alert alert-warning" style="margin-bottom:20px;">
+                <strong>Peringatan Stok Menipis (&le; 10 unit):</strong>
+                ${lowStockProducts.map((p) => `${escapeHtml(p.nama)} (${p.stok} unit)`).join(' • ')}
+            </div>
+        ` : '';
+
+        container.innerHTML = `
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Pendapatan Hari Ini</div>
+                    <div class="stat-value">${rupiah(pendapatanHariIni)}</div>
+                    <div class="stat-sub">${transaksiHariIni} transaksi berhasil hari ini</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Transaksi</div>
+                    <div class="stat-value">${state.orders.length}</div>
+                    <div class="stat-sub">${transaksiBerhasil} berhasil • ${transaksiMenunggu} menunggu</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Produk</div>
+                    <div class="stat-value">${totalProduk}</div>
+                    <div class="stat-sub">${totalUnitStok} total unit stok tersedia</div>
+                </div>
+                <div class="stat-card ${lowStockProducts.length > 0 ? 'stat-warn' : ''}">
+                    <div class="stat-label">Peringatan Stok Menipis (&le; 10)</div>
+                    <div class="stat-value">${lowStockProducts.length}</div>
+                    <div class="stat-sub">${lowStockProducts.length > 0 ? 'Perlu pengisian stok segera' : 'Seluruh stok dalam kondisi aman'}</div>
+                </div>
+            </div>
+
+            ${lowStockAlertHtml}
+
+            <!-- DAFTAR PESANAN MASUK -->
+            <div class="card" style="margin-bottom:22px;">
+                <div class="section-header" style="margin-bottom:14px;">
+                    <div>
+                        <h2 style="margin:0;font-size:1.18rem;">Daftar Pesanan Masuk</h2>
+                        <small style="color:var(--muted);">Ubah status pesanan untuk menyinkronkan pembayaran &amp; stok secara otomatis.</small>
+                    </div>
+                </div>
+
+                ${sortedOrders.length === 0 ? `
+                    <div class="empty-state" style="padding:24px 12px;">
+                        <p style="margin:0;">Belum ada pesanan masuk. Buat pesanan dari Katalog (sebagai Pembeli atau Admin) untuk menguji sinkronisasi status dan stok.</p>
+                    </div>
+                ` : `
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Kode</th>
+                                    <th>Pembeli</th>
+                                    <th>Waktu &amp; Item</th>
+                                    <th>Metode</th>
+                                    <th>Total</th>
+                                    <th>Status Bayar</th>
+                                    <th>Status Pesanan</th>
+                                    <th>Ubah Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${sortedOrders.map((o) => {
+                                    const pBadge = getPaymentBadge(o.paymentStatus);
+                                    const oBadge = getOrderBadge(o.orderStatus);
+                                    const itemsLabel = o.items.map((it) => `${escapeHtml(it.nama)} x${it.qty}`).join(', ');
+                                    return `
+                                        <tr>
+                                            <td style="white-space:nowrap;"><strong>${escapeHtml(o.kode)}</strong></td>
+                                            <td>
+                                                <strong>${escapeHtml(o.pemesan)}</strong><br>
+                                                <small style="color:var(--muted);">${escapeHtml(formatUserHandle(o.username))}</small>
+                                            </td>
+                                            <td>
+                                                <small style="color:var(--muted);">${escapeHtml(o.tanggalPesan)}</small><br>
+                                                <span style="font-size:0.84rem;">${itemsLabel}</span>
+                                            </td>
+                                            <td><strong>${escapeHtml(o.metode.toUpperCase())}</strong></td>
+                                            <td style="white-space:nowrap;"><strong>${rupiah(o.totalHarga)}</strong></td>
+                                            <td><span class="badge ${pBadge.cls}">${escapeHtml(pBadge.label)}</span></td>
+                                            <td><span class="badge ${oBadge.cls}">${escapeHtml(oBadge.label)}</span></td>
+                                            <td>
+                                                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                                                    <select class="admin-status-select" id="admin-status-${o.id}" aria-label="Status pesanan ${escapeHtml(o.kode)}">
+                                                        <option value="menunggu" ${o.orderStatus === 'menunggu' ? 'selected' : ''}>Menunggu</option>
+                                                        <option value="diproses" ${o.orderStatus === 'diproses' ? 'selected' : ''}>Diproses</option>
+                                                        <option value="selesai" ${o.orderStatus === 'selesai' ? 'selected' : ''}>Selesai</option>
+                                                        <option value="dibatalkan" ${o.orderStatus === 'dibatalkan' ? 'selected' : ''}>Dibatalkan</option>
+                                                    </select>
+                                                    <button type="button" class="btn btn-primary btn-sm" data-admin-save-order="${o.id}">Simpan</button>
+                                                    ${o.paymentStatus === 'berhasil' ? `<button type="button" class="btn btn-outline btn-sm" data-open-order="${o.id}">Struk</button>` : ''}
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `}
+            </div>
+
+            <!-- KELOLA PRODUK & STOK -->
+            <div class="card" style="margin-bottom:22px;">
+                <h2 style="margin-top:0;font-size:1.18rem;">Tambah Produk Baru</h2>
+                <form id="admin-add-product-form">
+                    <div class="admin-form-grid">
+                        <div class="form-group">
+                            <label for="admin-prod-nama">Nama Produk</label>
+                            <input type="text" id="admin-prod-nama" class="form-control" required maxlength="150" placeholder="Contoh: Teh Botol 350ml">
+                        </div>
+                        <div class="form-group">
+                            <label for="admin-prod-kategori">Kategori</label>
+                            <select id="admin-prod-kategori" class="form-control">
+                                ${PRODUCT_CATEGORIES.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="admin-prod-harga">Harga (Rp)</label>
+                            <input type="number" id="admin-prod-harga" class="form-control" required min="100" step="100" placeholder="5000">
+                        </div>
+                        <div class="form-group">
+                            <label for="admin-prod-stok">Stok Awal</label>
+                            <input type="number" id="admin-prod-stok" class="form-control" required min="0" value="10">
+                        </div>
+                        <div class="form-group">
+                            <label for="admin-prod-gambar">Aset Gambar Lokal (<code>images/</code>)</label>
+                            <div class="asset-preview-row">
+                                <img id="admin-prod-gambar-preview" src="${DEFAULT_PRODUCT_IMAGE}" alt="Pratinjau gambar produk">
+                                <select id="admin-prod-gambar" class="form-control">
+                                    ${PRODUCT_IMAGE_OPTIONS.map((opt) => `<option value="${escapeHtml(opt.value)}">${escapeHtml(opt.label)}</option>`).join('')}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="admin-prod-deskripsi">Deskripsi Singkat</label>
+                            <input type="text" id="admin-prod-deskripsi" class="form-control" maxlength="220" placeholder="Keterangan singkat produk koperasi...">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">+ Tambah Produk ke Katalog</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="section-header" style="margin-bottom:14px;">
+                    <div>
+                        <h2 style="margin:0;font-size:1.18rem;">Kelola Produk &amp; Stok</h2>
+                        <small style="color:var(--muted);">Perubahan harga, stok, atau penghapusan produk langsung memperbarui katalog pembeli.</small>
+                    </div>
+                </div>
+
+                ${state.products.length === 0 ? `
+                    <div class="empty-state" style="padding:24px 12px;">
+                        <p style="margin:0;">Belum ada produk di katalog. Tambahkan produk baru melalui formulir di atas.</p>
+                    </div>
+                ` : `
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Produk</th>
+                                    <th>Kategori</th>
+                                    <th>Harga (Rp)</th>
+                                    <th>Stok</th>
+                                    <th>Status</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${state.products.map((p) => {
+                                    const sMeta = getStockMeta(p.stok);
+                                    const imgSrc = sanitizeProductImage(p.gambar, p.nama);
+                                    return `
+                                        <tr>
+                                            <td>
+                                                <div style="display:flex;align-items:center;gap:10px;min-width:170px;">
+                                                    <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(p.nama)}" onerror="this.onerror=null;this.src='${DEFAULT_PRODUCT_IMAGE}';" style="width:40px;height:40px;object-fit:contain;border-radius:8px;background:#f8fbf9;border:1px solid var(--border);padding:3px;flex-shrink:0;">
+                                                    <div>
+                                                        <strong>${escapeHtml(p.nama)}</strong><br>
+                                                        <small style="color:var(--muted);">${escapeHtml(p.deskripsi || '-')}</small>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td style="white-space:nowrap;">${escapeHtml(p.kategori)}</td>
+                                            <td>
+                                                <input type="number" class="admin-inline-input" id="admin-price-${p.id}" value="${p.harga}" min="100" step="100" aria-label="Harga ${escapeHtml(p.nama)}">
+                                            </td>
+                                            <td>
+                                                <input type="number" class="admin-inline-input qty-sm" id="admin-stock-${p.id}" value="${p.stok}" min="0" aria-label="Stok ${escapeHtml(p.nama)}">
+                                            </td>
+                                            <td><span class="badge ${sMeta.cls}">${escapeHtml(sMeta.label)}</span></td>
+                                            <td>
+                                                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                                    <button type="button" class="btn btn-primary btn-sm" data-admin-save-prod="${p.id}">Simpan</button>
+                                                    <button type="button" class="btn btn-danger btn-sm" data-admin-del-prod="${p.id}">Hapus</button>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `}
+            </div>
+        `;
+
+        const addForm = document.getElementById('admin-add-product-form');
+        if (addForm) {
+            addForm.addEventListener('submit', handleAdminAddProduct);
+        }
+
+        const imgSelect = document.getElementById('admin-prod-gambar');
+        const imgPreview = document.getElementById('admin-prod-gambar-preview');
+        if (imgSelect && imgPreview) {
+            imgSelect.addEventListener('change', () => {
+                imgPreview.src = sanitizeProductImage(imgSelect.value);
+            });
+        }
+    }
+
+    function handleAdminOrderStatusSave(orderId) {
+        if (!isAdminUser()) return;
+        const order = state.orders.find((o) => o.id === Number(orderId));
+        const selectEl = document.getElementById('admin-status-' + orderId);
+        if (!order || !selectEl) return;
+
+        const targetStatus = selectEl.value;
+        const res = syncOrderStatusAndStock(order, targetStatus, { onlyFromPending: false });
+
+        if (!res.ok) {
+            showToast('error', res.message);
+            renderAdminDashboard();
+            return;
+        }
+
+        let extraMsg = '';
+        if (res.stockAction === 'deducted') extraMsg = ' Stok produk dikurangi otomatis.';
+        if (res.stockAction === 'restored') extraMsg = ' Stok produk dikembalikan otomatis.';
+        showToast('success', `Status pesanan ${order.kode} diperbarui menjadi "${getOrderBadge(targetStatus).label}".${extraMsg}`);
+    }
+
+    function handleAdminAddProduct(event) {
+        event.preventDefault();
+        if (!isAdminUser()) return;
+
+        const nama = String(document.getElementById('admin-prod-nama')?.value || '').trim();
+        const kategori = String(document.getElementById('admin-prod-kategori')?.value || 'Makanan Ringan');
+        const harga = Number(document.getElementById('admin-prod-harga')?.value || 0);
+        const stok = Math.floor(Number(document.getElementById('admin-prod-stok')?.value || 0));
+        const gambarInput = String(document.getElementById('admin-prod-gambar')?.value || DEFAULT_PRODUCT_IMAGE);
+        const deskripsi = String(document.getElementById('admin-prod-deskripsi')?.value || '').trim();
+
+        if (!nama || nama.length > 150) {
+            showToast('error', 'Nama produk wajib diisi (maksimal 150 karakter).');
+            return;
+        }
+        if (!Number.isFinite(harga) || harga <= 0) {
+            showToast('error', 'Harga produk harus lebih dari Rp 0.');
+            return;
+        }
+        if (!Number.isFinite(stok) || stok < 0) {
+            showToast('error', 'Stok awal tidak boleh negatif.');
+            return;
+        }
+
+        const newProduct = {
+            id: state.nextProductId++,
+            nama,
+            kategori: PRODUCT_CATEGORIES.includes(kategori) ? kategori : 'Makanan Ringan',
+            harga: Math.round(harga),
+            stok,
+            gambar: sanitizeProductImage(gambarInput, nama),
+            deskripsi: deskripsi || 'Produk koperasi sekolah SMKS Kristen 1 Tomohon.'
+        };
+
+        state.products.push(newProduct);
+        saveState();
+        refreshAllViews();
+        showToast('success', `Produk "${newProduct.nama}" berhasil ditambahkan dan langsung tampil di katalog pembeli.`);
+    }
+
+    function handleAdminSaveProduct(productId) {
+        if (!isAdminUser()) return;
+        const prod = getProductById(productId);
+        if (!prod) return;
+
+        const priceInput = document.getElementById('admin-price-' + productId);
+        const stockInput = document.getElementById('admin-stock-' + productId);
+        const newPrice = Number(priceInput ? priceInput.value : prod.harga);
+        const newStock = Math.floor(Number(stockInput ? stockInput.value : prod.stok));
+
+        if (!Number.isFinite(newPrice) || newPrice <= 0) {
+            showToast('error', `Harga "${prod.nama}" harus lebih dari Rp 0.`);
+            return;
+        }
+        if (!Number.isFinite(newStock) || newStock < 0) {
+            showToast('error', `Stok "${prod.nama}" tidak boleh negatif.`);
+            return;
+        }
+
+        prod.harga = Math.round(newPrice);
+        prod.stok = newStock;
+        sanitizeCartAgainstStock();
+        saveState();
+        refreshAllViews();
+        showToast('success', `Produk "${prod.nama}" diperbarui (Harga: ${rupiah(prod.harga)}, Stok: ${prod.stok} unit).`);
+    }
+
+    function handleAdminDeleteProduct(productId) {
+        if (!isAdminUser()) return;
+        const prod = getProductById(productId);
+        if (!prod) return;
+
+        if (!window.confirm(`Hapus produk "${prod.nama}" dari katalog?`)) return;
+
+        state.products = state.products.filter((p) => p.id !== prod.id);
+        delete state.cart[prod.id];
+        saveState();
+        refreshAllViews();
+        showToast('info', `Produk "${prod.nama}" berhasil dihapus dari katalog.`);
+    }
+
+    // --- Receipt & Print ---
+    function buildReceiptMarkup(order) {
+        return `
+            <div class="receipt-card">
+                <div class="receipt-header">
+                    <h3 style="margin:0;color:var(--primary);">Koperasi Sekolah SMKS Kristen 1 Tomohon</h3>
+                    <small style="color:var(--muted);">Struk Transaksi Simulasi E-Business</small>
+                </div>
+
+                <div style="font-size:0.9rem;display:grid;gap:4px;margin-bottom:14px;">
+                    <div><strong>Kode Transaksi:</strong> ${escapeHtml(order.kode)}</div>
+                    <div><strong>Tanggal Pesan:</strong> ${escapeHtml(order.tanggalPesan)}</div>
+                    ${order.tanggalBayar ? `<div><strong>Waktu Bayar:</strong> ${escapeHtml(order.tanggalBayar)}</div>` : ''}
+                    <div><strong>Pemesan:</strong> ${escapeHtml(order.pemesan)} (${escapeHtml(formatUserHandle(order.username))})</div>
+                    <div><strong>Metode Bayar:</strong> ${escapeHtml(order.metode.toUpperCase())} (${escapeHtml(order.paymentStatus)})</div>
+                    <div><strong>Status Pesanan:</strong> ${escapeHtml(getOrderBadge(order.orderStatus).label)}</div>
+                </div>
+
+                <div class="table-wrap" style="margin-bottom:12px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Qty</th>
+                                <th>Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${order.items.map((it) => `
+                                <tr>
+                                    <td>${escapeHtml(it.nama)}<br><small style="color:var(--muted);">${rupiah(it.harga)}</small></td>
+                                    <td>${it.qty}</td>
+                                    <td style="white-space:nowrap;">${rupiah(it.subtotal)}</td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="receipt-total">
+                    <strong>TOTAL</strong>
+                    <strong style="color:var(--primary);">${rupiah(order.totalHarga)}</strong>
+                </div>
+
+                <p style="text-align:center;font-size:0.82rem;color:var(--muted);margin:14px 0 0;">
+                    Terima kasih telah berbelanja di Koperasi Sekolah.<br>
+                    <em>Catatan: Struk ini adalah bagian dari simulasi proyek pembelajaran.</em>
+                </p>
+            </div>
+        `;
+    }
+
+    function printOrderReceipt(orderId) {
+        const order = state.orders.find((o) => o.id === Number(orderId));
+        if (!order || order.paymentStatus !== 'berhasil') {
+            showToast('warning', 'Struk hanya dapat dicetak untuk pesanan dengan pembayaran berhasil.');
+            return;
+        }
+        const printArea = document.getElementById('print-receipt-area');
+        if (!printArea) return;
+        printArea.innerHTML = buildReceiptMarkup(order);
+        window.print();
+    }
+
+    // --- Modals ---
+    function openModal(modalId) {
+        const modal = document.getElementById(modalId);
+        if (!modal) return;
+        modal.classList.add('open');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal(modalId) {
+        const modal = document.getElementById(modalId);
+        if (!modal) return;
+        modal.classList.remove('open');
+        if (modalId === 'auth-modal') {
+            clearAuthModalAlert();
+            resetAuthPasswordVisibility();
+        }
+        const anyOpen = document.querySelector('.modal-backdrop.open');
+        if (!anyOpen) {
+            document.body.style.overflow = '';
+        }
+    }
+
+    function openProductModal(productId) {
+        const prod = getProductById(productId);
+        if (!prod) return;
+
+        const titleEl = document.getElementById('product-modal-title');
+        const bodyEl = document.getElementById('product-modal-body');
+        if (!bodyEl) return;
+
+        const stockMeta = getStockMeta(prod.stok);
+        const imgSrc = sanitizeProductImage(prod.gambar, prod.nama);
+        if (titleEl) titleEl.textContent = prod.nama;
+
+        bodyEl.innerHTML = `
+            <div class="detail-modal-grid">
+                <div class="detail-thumb-box">
+                    <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(prod.nama)}" onerror="this.onerror=null;this.src='${DEFAULT_PRODUCT_IMAGE}';">
+                </div>
+                <div>
+                    <span class="badge badge-info" style="margin-bottom:8px;">${escapeHtml(prod.kategori)}</span>
+                    <h3 style="margin:4px 0 8px;font-size:1.3rem;">${escapeHtml(prod.nama)}</h3>
+                    <div style="font-size:1.5rem;font-weight:700;color:var(--primary);margin-bottom:10px;">
+                        ${rupiah(prod.harga)}
+                    </div>
+                    <p style="margin:0 0 12px;">
+                        <span class="badge ${stockMeta.cls}">${escapeHtml(stockMeta.detail)}</span>
+                    </p>
+                    <p style="color:var(--muted);margin:0 0 18px;font-size:0.93rem;">
+                        ${escapeHtml(prod.deskripsi || 'Produk koperasi sekolah SMKS Kristen 1 Tomohon.')}
+                    </p>
+
+                    ${prod.stok > 0 ? `
+                        <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;">
+                            <div class="form-group" style="margin:0;width:110px;">
+                                <label for="detail-qty-input">Jumlah</label>
+                                <input type="number" id="detail-qty-input" class="form-control" min="1" max="${prod.stok}" value="1">
+                            </div>
+                            <button type="button" class="btn btn-primary" id="detail-add-cart-btn" style="height:42px;">
+                                + Tambah ke Keranjang
+                            </button>
+                        </div>
+                    ` : `
+                        <div class="alert alert-warning" style="margin:0;">
+                            Stok produk ini sedang habis. Admin dapat memperbarui stok di Panel Admin atau gunakan Reset Data Demo.
+                        </div>
+                    `}
+                </div>
+            </div>
+        `;
+
+        const addBtn = document.getElementById('detail-add-cart-btn');
+        const qtyInput = document.getElementById('detail-qty-input');
+        if (addBtn && qtyInput) {
+            addBtn.addEventListener('click', () => {
+                const qty = Math.max(1, parseInt(qtyInput.value, 10) || 1);
+                if (addToCart(prod.id, qty)) {
+                    closeModal('product-modal');
+                }
+            });
+        }
+
+        openModal('product-modal');
+    }
+
+    function buildQrisSvg() {
+        return `
+            <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-label="QR Code Simulasi QRIS">
+                <rect width="100" height="100" fill="#fff"/>
+                <rect x="6" y="6" width="24" height="24" fill="none" stroke="#111" stroke-width="4"/>
+                <rect x="13" y="13" width="10" height="10" fill="#111"/>
+                <rect x="70" y="6" width="24" height="24" fill="none" stroke="#111" stroke-width="4"/>
+                <rect x="77" y="13" width="10" height="10" fill="#111"/>
+                <rect x="6" y="70" width="24" height="24" fill="none" stroke="#111" stroke-width="4"/>
+                <rect x="13" y="77" width="10" height="10" fill="#111"/>
+                <rect x="38" y="8" width="6" height="6" fill="#111"/>
+                <rect x="50" y="8" width="10" height="6" fill="#111"/>
+                <rect x="38" y="20" width="12" height="6" fill="#111"/>
+                <rect x="56" y="20" width="6" height="12" fill="#111"/>
+                <rect x="8" y="38" width="10" height="6" fill="#111"/>
+                <rect x="24" y="38" width="8" height="12" fill="#111"/>
+                <rect x="38" y="38" width="24" height="24" rx="4" fill="#176b45"/>
+                <text x="50" y="53" text-anchor="middle" fill="#fff" font-size="7" font-weight="bold" font-family="Arial">QRIS</text>
+                <rect x="68" y="38" width="8" height="10" fill="#111"/>
+                <rect x="82" y="38" width="10" height="6" fill="#111"/>
+                <rect x="74" y="54" width="18" height="8" fill="#111"/>
+                <rect x="10" y="52" width="14" height="8" fill="#111"/>
+                <rect x="38" y="68" width="10" height="8" fill="#111"/>
+                <rect x="54" y="70" width="8" height="14" fill="#111"/>
+                <rect x="68" y="70" width="12" height="8" fill="#111"/>
+                <rect x="84" y="72" width="10" height="20" fill="#111"/>
+                <rect x="38" y="84" width="18" height="8" fill="#111"/>
+                <rect x="64" y="86" width="14" height="6" fill="#111"/>
+            </svg>
+        `;
+    }
+
+    function openPaymentModal(orderId) {
+        const order = state.orders.find((o) => o.id === Number(orderId));
+        if (!order) return;
+
+        const user = getCurrentUser();
+        if (!user || (Number(order.userId) !== Number(user.id) && user.role !== 'admin')) {
+            showToast('error', 'Anda tidak memiliki akses ke pesanan ini.');
+            return;
+        }
+
+        const titleEl = document.getElementById('payment-modal-title');
+        const bodyEl = document.getElementById('payment-modal-body');
+        if (!bodyEl) return;
+
+        const orderBadge = getOrderBadge(order.orderStatus);
+        const payBadge = getPaymentBadge(order.paymentStatus);
+
+        if (titleEl) {
+            titleEl.textContent = order.paymentStatus === 'berhasil'
+                ? `Struk & Detail ${order.kode}`
+                : `Pembayaran Pesanan ${order.kode}`;
+        }
+
+        let actionPanelHtml = '';
+
+        if (order.paymentStatus === 'menunggu') {
+            if (order.metode === 'qris') {
+                actionPanelHtml = `
+                    <div class="qris-box" style="margin-top:16px;">
+                        <span class="badge badge-info">SIMULASI QRIS PEMBAYARAN</span>
+                        <h3 style="margin:10px 0 4px;">Scan QRIS Koperasi</h3>
+                        <small style="color:var(--muted);">Koperasi Sekolah SMKS Kristen 1 Tomohon</small>
+                        <div class="qris-svg">${buildQrisSvg()}</div>
+                        <div style="font-size:1.28rem;font-weight:700;color:var(--primary);margin-bottom:6px;">
+                            ${rupiah(order.totalHarga)}
+                        </div>
+                        <p style="font-size:0.83rem;color:var(--muted);margin-top:0;">
+                            Kode Referensi Simulasi: <strong>${escapeHtml(order.kode)}-QR</strong><br>
+                            <em>Simulasi pembayaran digital untuk demonstrasi proyek kuliah (bukan transaksi uang sungguhan).</em>
+                        </p>
+                        <div style="display:grid;gap:10px;margin-top:14px;">
+                            <button type="button" class="btn btn-primary btn-block" id="sim-pay-success-btn">
+                                Simulasikan Bayar Berhasil
+                            </button>
+                            <button type="button" class="btn btn-danger btn-block" id="sim-pay-fail-btn">
+                                Simulasikan Bayar Gagal
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else {
+                actionPanelHtml = `
+                    <div class="card" style="margin-top:16px;background:#f8fbf9;box-shadow:none;">
+                        <h3 style="margin-top:0;">Pembayaran Tunai di Koperasi</h3>
+                        <p style="color:var(--muted);font-size:0.92rem;margin-top:4px;">
+                            Tunjukkan kode pesanan <strong>${escapeHtml(order.kode)}</strong> kepada petugas koperasi dan
+                            bayarkan nominal <strong>${rupiah(order.totalHarga)}</strong> secara tunai.
+                        </p>
+                        <div style="display:grid;gap:10px;margin-top:14px;">
+                            <button type="button" class="btn btn-primary btn-block" id="sim-pay-success-btn">
+                                Simulasikan Bayar Berhasil
+                            </button>
+                            <button type="button" class="btn btn-danger btn-block" id="sim-pay-fail-btn">
+                                Simulasikan Bayar Gagal
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+        } else if (order.paymentStatus === 'berhasil') {
+            actionPanelHtml = `
+                <div class="alert alert-success" style="margin:14px 0;">
+                    <strong>Pembayaran Berhasil!</strong> Stok produk telah dikurangi otomatis dan status pesanan saat ini adalah <strong>${escapeHtml(orderBadge.label)}</strong>.
+                </div>
+                ${buildReceiptMarkup(order)}
+                <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px;">
+                    <button type="button" class="btn btn-primary" id="modal-print-receipt-btn">Cetak Struk</button>
+                    <button type="button" class="btn btn-outline" id="modal-go-orders-btn">Lihat Pesanan Saya</button>
+                </div>
+            `;
+        } else {
+            actionPanelHtml = `
+                <div class="alert alert-danger" style="margin:14px 0;">
+                    <strong>Pembayaran Gagal / Pesanan Dibatalkan</strong><br>
+                    Pesanan dibatalkan sehingga stok produk tetap terjaga.
+                </div>
+                <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-outline" id="modal-back-catalog-btn">Kembali ke Katalog</button>
+                </div>
+            `;
+        }
+
+        const itemSummaryTable = order.paymentStatus === 'berhasil' ? '' : `
+            <div class="table-wrap" style="margin-bottom:12px;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Produk</th>
+                            <th>Qty</th>
+                            <th>Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${order.items.map((it) => `
+                            <tr>
+                                <td>${escapeHtml(it.nama)}<br><small style="color:var(--muted);">${rupiah(it.harga)}</small></td>
+                                <td>${it.qty}</td>
+                                <td style="white-space:nowrap;"><strong>${rupiah(it.subtotal)}</strong></td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:1.12rem;">
+                <strong>Total Tagihan</strong>
+                <strong style="color:var(--primary);">${rupiah(order.totalHarga)}</strong>
+            </div>
+        `;
+
+        bodyEl.innerHTML = `
+            <div id="payment-modal-alert"></div>
+            <div class="order-meta-bar">
+                <div>
+                    <small style="color:var(--muted);">Kode &amp; Waktu</small><br>
+                    <strong>${escapeHtml(order.kode)}</strong> • <small>${escapeHtml(order.tanggalPesan)}</small>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+                    <span class="badge ${payBadge.cls}">${escapeHtml(payBadge.label)}</span>
+                    <span class="badge ${orderBadge.cls}">${escapeHtml(orderBadge.label)}</span>
+                    <span class="badge badge-neutral">${escapeHtml(order.metode.toUpperCase())}</span>
+                </div>
+            </div>
+            ${itemSummaryTable}
+            ${actionPanelHtml}
+        `;
+
+        const paySuccessBtn = document.getElementById('sim-pay-success-btn');
+        if (paySuccessBtn) {
+            paySuccessBtn.addEventListener('click', () => processSimulatedPayment(order.id, 'berhasil'));
+        }
+
+        const payFailBtn = document.getElementById('sim-pay-fail-btn');
+        if (payFailBtn) {
+            payFailBtn.addEventListener('click', () => {
+                if (window.confirm(`Tandai pembayaran ${order.kode} gagal dan batalkan pesanan?`)) {
+                    processSimulatedPayment(order.id, 'gagal');
+                }
+            });
+        }
+
+        const printBtn = document.getElementById('modal-print-receipt-btn');
+        if (printBtn) {
+            printBtn.addEventListener('click', () => printOrderReceipt(order.id));
+        }
+
+        const goOrdersBtn = document.getElementById('modal-go-orders-btn');
+        if (goOrdersBtn) {
+            goOrdersBtn.addEventListener('click', () => {
+                closeModal('payment-modal');
+                switchView('pesanan');
+            });
+        }
+
+        const backCatBtn = document.getElementById('modal-back-catalog-btn');
+        if (backCatBtn) {
+            backCatBtn.addEventListener('click', () => {
+                closeModal('payment-modal');
+                switchView('katalog');
+            });
+        }
+
+        openModal('payment-modal');
+    }
+
+    // --- Orders History (Pesanan Saya) ---
+    function renderOrders() {
+        const container = document.getElementById('orders-content');
+        if (!container) return;
+
+        const user = getCurrentUser();
+        if (!user) {
+            container.innerHTML = `
+                <div class="card empty-state">
+                    <h2 style="margin:0;">Silakan Masuk Terlebih Dahulu</h2>
+                    <p>Masuk menggunakan akun simulasi atau Akun Demo Pembeli untuk melihat riwayat pesanan Anda.</p>
+                    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+                        <button type="button" class="btn btn-primary" id="orders-open-login-btn">Masuk / Daftar</button>
+                        <button type="button" class="btn btn-outline" id="orders-quick-buyer-btn">Masuk sebagai Pembeli Demo</button>
+                    </div>
+                </div>
+            `;
+            const loginBtn = document.getElementById('orders-open-login-btn');
+            if (loginBtn) loginBtn.addEventListener('click', () => openAuthModal('login', 'pesanan'));
+            const buyerBtn = document.getElementById('orders-quick-buyer-btn');
+            if (buyerBtn) {
+                buyerBtn.addEventListener('click', () => {
+                    state.afterLoginView = 'pesanan';
+                    quickLoginDemo('pembeli');
+                });
+            }
+            return;
+        }
+
+        const myOrders = getUserVisibleOrders();
+        if (myOrders.length === 0) {
+            container.innerHTML = `
+                <div class="card empty-state">
+                    <h2 style="margin:0;">Belum Ada Pesanan untuk ${escapeHtml(user.nama)}</h2>
+                    <p>Pesanan simulasi yang Anda buat dari keranjang akan tercatat di sini beserta status pembayaran dan struknya.</p>
+                    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+                        <button type="button" class="btn btn-primary" data-view-target="katalog">Mulai Belanja di Katalog</button>
+                        ${user.role === 'admin' ? '<button type="button" class="btn btn-outline" data-view-target="admin">Kelola Semua Pesanan di Panel Admin</button>' : ''}
+                    </div>
+                </div>
+            `;
+            return;
+        }
+
+        const sorted = [...myOrders].sort((a, b) => b.id - a.id);
+
+        container.innerHTML = `
+            <div class="card">
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Kode</th>
+                                <th>Waktu</th>
+                                <th>Metode</th>
+                                <th>Total</th>
+                                <th>Status Bayar</th>
+                                <th>Status Pesanan</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${sorted.map((o) => {
+                                const pBadge = getPaymentBadge(o.paymentStatus);
+                                const oBadge = getOrderBadge(o.orderStatus);
+                                const actionBtns = o.paymentStatus === 'menunggu'
+                                    ? `<button type="button" class="btn btn-primary btn-sm" data-open-order="${o.id}">Bayar</button>`
+                                    : o.paymentStatus === 'berhasil'
+                                        ? `
+                                            <button type="button" class="btn btn-outline btn-sm" data-open-order="${o.id}">Struk</button>
+                                            <button type="button" class="btn btn-primary btn-sm" data-print-order="${o.id}">Cetak</button>
+                                          `
+                                        : `<button type="button" class="btn btn-outline btn-sm" data-open-order="${o.id}">Detail</button>`;
+
+                                return `
+                                    <tr>
+                                        <td style="white-space:nowrap;"><strong>${escapeHtml(o.kode)}</strong></td>
+                                        <td style="white-space:nowrap;">${escapeHtml(o.tanggalPesan)}</td>
+                                        <td><strong>${escapeHtml(o.metode.toUpperCase())}</strong></td>
+                                        <td style="white-space:nowrap;"><strong>${rupiah(o.totalHarga)}</strong></td>
+                                        <td><span class="badge ${pBadge.cls}">${escapeHtml(pBadge.label)}</span></td>
+                                        <td><span class="badge ${oBadge.cls}">${escapeHtml(oBadge.label)}</span></td>
+                                        <td>
+                                            <div style="display:flex;gap:6px;flex-wrap:wrap;">${actionBtns}</div>
+                                        </td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+    }
+
+    // --- Reset Demo Data ---
+    function resetDemoData() {
+        if (!window.confirm('Reset seluruh data demo? Produk, stok awal, akun demo, keranjang, sesi login, dan riwayat pesanan akan dikembalikan ke kondisi awal.')) {
+            return;
+        }
+        resetStateToDefaults();
+
+        try {
+            window.localStorage.removeItem(STORAGE_KEY);
+        } catch (_err) {
+            // Abaikan
+        }
+
+        resetFilters();
+        refreshAllViews();
+        if (state.activeView === 'admin') {
+            switchView('katalog');
+        }
+        showToast('info', 'Seluruh data demo berhasil dikembalikan ke kondisi awal.');
+    }
+
+    // --- Event Binding ---
+    function bindEvents() {
+        const navToggle = document.getElementById('nav-toggle-btn');
+        const navLinks = document.getElementById('main-nav');
+        if (navToggle && navLinks) {
+            navToggle.addEventListener('click', () => {
+                const isOpen = navLinks.classList.toggle('open');
+                navToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            });
+        }
+
+        const navLoginBtn = document.getElementById('nav-login-btn');
+        if (navLoginBtn) navLoginBtn.addEventListener('click', () => openAuthModal('login'));
+
+        const navLogoutBtn = document.getElementById('nav-logout-btn');
+        if (navLogoutBtn) navLogoutBtn.addEventListener('click', logoutUser);
+
+        const heroBuyerBtn = document.getElementById('hero-demo-buyer-btn');
+        if (heroBuyerBtn) heroBuyerBtn.addEventListener('click', () => quickLoginDemo('pembeli'));
+
+        const heroAdminBtn = document.getElementById('hero-demo-admin-btn');
+        if (heroAdminBtn) {
+            heroAdminBtn.addEventListener('click', () => {
+                state.afterLoginView = 'admin';
+                quickLoginDemo('admin');
+            });
+        }
+
+        const quickBuyerBtn = document.getElementById('quick-login-buyer');
+        if (quickBuyerBtn) quickBuyerBtn.addEventListener('click', () => quickLoginDemo('pembeli'));
+
+        const quickAdminBtn = document.getElementById('quick-login-admin');
+        if (quickAdminBtn) quickAdminBtn.addEventListener('click', () => quickLoginDemo('admin'));
+
+        const loginForm = document.getElementById('login-form');
+        if (loginForm) loginForm.addEventListener('submit', handleLoginSubmit);
+
+        const registerForm = document.getElementById('register-form');
+        if (registerForm) registerForm.addEventListener('submit', handleRegisterSubmit);
+
+        // Bersihkan pesan error autentikasi otomatis saat pengguna mengetik ulang
+        ['login-username', 'login-password', 'reg-nama', 'reg-username', 'reg-password', 'reg-password-confirm'].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('input', clearAuthModalAlert);
+        });
+
+        document.addEventListener('click', (event) => {
+            if (!(event.target instanceof Element)) return;
+
+            const pwToggleBtn = event.target.closest('[data-toggle-password]');
+            if (pwToggleBtn) {
+                togglePasswordVisibility(pwToggleBtn.getAttribute('data-toggle-password'), pwToggleBtn);
+                return;
+            }
+
+            const authTabBtn = event.target.closest('[data-auth-tab]');
+            if (authTabBtn) {
+                setAuthTab(authTabBtn.getAttribute('data-auth-tab'));
+                return;
+            }
+
+            const resetDemoTrigger = event.target.closest('[data-reset-demo]');
+            if (resetDemoTrigger) {
+                resetDemoData();
+                return;
+            }
+
+            const viewBtn = event.target.closest('[data-view-target]');
+            if (viewBtn) {
+                switchView(viewBtn.getAttribute('data-view-target'));
+                return;
+            }
+
+            const viewLink = event.target.closest('[data-view-link]');
+            if (viewLink) {
+                event.preventDefault();
+                switchView(viewLink.getAttribute('data-view-link'));
+                return;
+            }
+
+            const chipBtn = event.target.closest('[data-chip-cat]');
+            if (chipBtn) {
+                const cat = chipBtn.getAttribute('data-chip-cat');
+                state.filters.category = cat;
+                const catSelect = document.getElementById('filter-category');
+                if (catSelect) catSelect.value = cat;
+                renderCatalog();
+                return;
+            }
+
+            const addBtn = event.target.closest('[data-add-cart]');
+            if (addBtn) {
+                addToCart(Number(addBtn.getAttribute('data-add-cart')), 1);
+                return;
+            }
+
+            const detailTrigger = event.target.closest('[data-open-detail]');
+            if (detailTrigger) {
+                openProductModal(Number(detailTrigger.getAttribute('data-open-detail')));
+                return;
+            }
+
+            const decBtn = event.target.closest('[data-cart-dec]');
+            if (decBtn) {
+                updateCartQty(Number(decBtn.getAttribute('data-cart-dec')), -1);
+                return;
+            }
+
+            const incBtn = event.target.closest('[data-cart-inc]');
+            if (incBtn) {
+                updateCartQty(Number(incBtn.getAttribute('data-cart-inc')), 1);
+                return;
+            }
+
+            const remBtn = event.target.closest('[data-cart-remove]');
+            if (remBtn) {
+                removeFromCart(Number(remBtn.getAttribute('data-cart-remove')));
+                return;
+            }
+
+            const openOrderBtn = event.target.closest('[data-open-order]');
+            if (openOrderBtn) {
+                openPaymentModal(Number(openOrderBtn.getAttribute('data-open-order')));
+                return;
+            }
+
+            const printOrderBtn = event.target.closest('[data-print-order]');
+            if (printOrderBtn) {
+                printOrderReceipt(Number(printOrderBtn.getAttribute('data-print-order')));
+                return;
+            }
+
+            const adminSaveOrderBtn = event.target.closest('[data-admin-save-order]');
+            if (adminSaveOrderBtn) {
+                handleAdminOrderStatusSave(Number(adminSaveOrderBtn.getAttribute('data-admin-save-order')));
+                return;
+            }
+
+            const adminSaveProdBtn = event.target.closest('[data-admin-save-prod]');
+            if (adminSaveProdBtn) {
+                handleAdminSaveProduct(Number(adminSaveProdBtn.getAttribute('data-admin-save-prod')));
+                return;
+            }
+
+            const adminDelProdBtn = event.target.closest('[data-admin-del-prod]');
+            if (adminDelProdBtn) {
+                handleAdminDeleteProduct(Number(adminDelProdBtn.getAttribute('data-admin-del-prod')));
+                return;
+            }
+
+            const closeModalBtn = event.target.closest('[data-close-modal]');
+            if (closeModalBtn) {
+                closeModal(closeModalBtn.getAttribute('data-close-modal'));
+                return;
+            }
+
+            if (event.target.classList && event.target.classList.contains('modal-backdrop')) {
+                closeModal(event.target.id);
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') {
+                document.querySelectorAll('.modal-backdrop.open').forEach((m) => closeModal(m.id));
+            }
+        });
+
+        const searchInput = document.getElementById('filter-search');
+        const categorySelect = document.getElementById('filter-category');
+        const stockSelect = document.getElementById('filter-stock');
+        const resetBtn = document.getElementById('filter-reset');
+
+        if (searchInput) {
+            searchInput.addEventListener('input', (e) => {
+                state.filters.search = e.target.value;
+                renderCatalog();
+            });
+        }
+
+        if (categorySelect) {
+            categorySelect.addEventListener('change', (e) => {
+                state.filters.category = e.target.value;
+                renderCatalog();
+            });
+        }
+
+        if (stockSelect) {
+            stockSelect.addEventListener('change', (e) => {
+                state.filters.stock = e.target.value;
+                renderCatalog();
+            });
+        }
+
+        if (resetBtn) {
+            resetBtn.addEventListener('click', resetFilters);
+        }
+    }
+
+    // --- Init ---
+    document.addEventListener('DOMContentLoaded', () => {
+        loadState();
+        bindEvents();
+        refreshAllViews();
+    });
+})();
+</script>
+</body>
+</html>

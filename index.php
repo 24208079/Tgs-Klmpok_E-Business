@@ -18,7 +18,7 @@ $stmtProd = $pdo->query("
 ");
 $featuredProducts = $stmtProd->fetchAll();
 
-$pageTitle = 'Beranda - Koperasi Sekolah SMKS Kristen 1 Tomohon';
+$pageTitle = 'Beranda - Koperasi Sekolah ' . APP_SCHOOL_NAME;
 require_once __DIR__ . '/includes/header.php';
 ?>
 
@@ -27,7 +27,7 @@ require_once __DIR__ . '/includes/header.php';
         <h1>Sistem Informasi E-Business Koperasi Sekolah</h1>
         <p>
             Belanja kebutuhan makanan ringan, minuman, roti, dan voucher WiFi sekolah di
-            <strong>Koperasi SMKS Kristen 1 Tomohon</strong> secara cepat, transparan, dan terintegrasi.
+            <strong>Koperasi <?= e(APP_SCHOOL_NAME) ?></strong> secara cepat, transparan, dan terintegrasi.
         </p>
         <div class="hero-actions">
             <a href="produk.php" class="btn btn-white">Jelajahi Katalog Produk</a>

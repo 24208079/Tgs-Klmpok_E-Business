@@ -529,7 +529,10 @@ img {
 
 /* Tables */
 .table-wrap {
+    width: 100%;
+    max-width: 100%;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
     border: 1px solid var(--border);
     border-radius: 12px;
     background: var(--surface);
@@ -570,6 +573,11 @@ tr:last-child td {
     grid-template-columns: 1.4fr 1fr;
     gap: 24px;
     align-items: start;
+}
+
+.grid-2 > *,
+.grid-checkout > * {
+    min-width: 0;
 }
 
 .kasir-grid {
@@ -668,6 +676,7 @@ tr:last-child td {
 }
 
 .admin-content {
+    min-width: 0;
     padding: 26px 28px;
     background: var(--bg);
 }
@@ -743,9 +752,62 @@ tr:last-child td {
         display: flex;
     }
 
+    .admin-nav {
+        display: none;
+    }
+
+    .admin-nav.open {
+        display: flex;
+    }
+
     .navbar-inner {
         flex-wrap: wrap;
         padding: 10px 0;
+    }
+}
+
+@media (max-width: 640px) {
+    .container {
+        padding: 0 14px;
+    }
+
+    .admin-sidebar {
+        padding: 14px;
+    }
+
+    .admin-content {
+        padding: 18px 14px;
+    }
+
+    .card {
+        padding: 16px;
+    }
+
+    .hero-card {
+        padding: 22px 18px;
+    }
+
+    .hero-card h1 {
+        font-size: 1.45rem;
+    }
+
+    .filter-bar {
+        padding: 12px;
+    }
+
+    .filter-bar input[type="text"],
+    .filter-bar select,
+    .filter-bar .btn {
+        width: 100%;
+    }
+
+    .grid-products {
+        grid-template-columns: 1fr;
+    }
+
+    th, td {
+        padding: 10px;
+        font-size: 0.86rem;
     }
 }
 

@@ -12,7 +12,7 @@ $stmt = $pdo->prepare("
 $stmt->execute([(int) $_SESSION['user_id']]);
 $orders = $stmt->fetchAll();
 
-$pageTitle = 'Pesanan Saya - Koperasi SMKS Kristen 1 Tomohon';
+$pageTitle = 'Pesanan Saya - Koperasi ' . APP_SCHOOL_NAME;
 require_once __DIR__ . '/includes/header.php';
 ?>
 
@@ -53,10 +53,12 @@ require_once __DIR__ . '/includes/header.php';
                         <td><span class="badge <?= e($pb['class']) ?>"><?= e($pb['label']) ?></span></td>
                         <td><span class="badge <?= e($ob['class']) ?>"><?= e($ob['label']) ?></span></td>
                         <td>
-                            <a href="pembayaran.php?order_id=<?= (int) $ord['id'] ?>" class="btn btn-outline btn-sm">Detail / Bayar</a>
-                            <?php if (($ord['payment_status'] ?? '') === 'berhasil'): ?>
-                                <a href="struk.php?order_id=<?= (int) $ord['id'] ?>" class="btn btn-primary btn-sm">Struk</a>
-                            <?php endif; ?>
+                            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                <a href="pembayaran.php?order_id=<?= (int) $ord['id'] ?>" class="btn btn-outline btn-sm">Detail / Bayar</a>
+                                <?php if (($ord['payment_status'] ?? '') === 'berhasil'): ?>
+                                    <a href="struk.php?order_id=<?= (int) $ord['id'] ?>" class="btn btn-primary btn-sm">Struk</a>
+                                <?php endif; ?>
+                            </div>
                         </td>
                     </tr>
                 <?php endforeach; ?>

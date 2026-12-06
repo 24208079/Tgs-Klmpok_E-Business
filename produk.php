@@ -36,7 +36,7 @@ $stmt = $pdo->prepare($sql);
 $stmt->execute($params);
 $produk = $stmt->fetchAll();
 
-$pageTitle = 'Katalog Produk - Koperasi SMKS Kristen 1 Tomohon';
+$pageTitle = 'Katalog Produk - Koperasi ' . APP_SCHOOL_NAME;
 require_once __DIR__ . '/includes/header.php';
 ?>
 
@@ -96,7 +96,7 @@ require_once __DIR__ . '/includes/header.php';
                             <?= e($item['nama_produk']) ?>
                         </a>
                     </h3>
-                    <p class="product-desc"><?= e($item['deskripsi'] ?: 'Tersedia di Koperasi SMKS Kristen 1 Tomohon.') ?></p>
+                    <p class="product-desc"><?= e($item['deskripsi'] ?: ('Tersedia di Koperasi ' . APP_SCHOOL_NAME . '.')) ?></p>
                     <div class="product-meta">
                         <span class="product-price"><?= rupiah($item['harga']) ?></span>
                         <span class="badge <?= $stokClass ?>"><?= $stokLabel ?></span>

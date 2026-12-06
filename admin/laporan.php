@@ -82,7 +82,7 @@ $transactions = $stmtList->fetchAll();
     <div style="text-align:center;border-bottom:2px solid var(--border);padding-bottom:14px;margin-bottom:20px;">
         <h1 style="margin:0;color:var(--primary);font-size:1.45rem;">LAPORAN PENJUALAN KOPERASI SEKOLAH</h1>
         <p style="margin:4px 0 0;color:var(--muted);">
-            SMKS Kristen 1 Tomohon • Periode: <strong><?= e($dari) ?></strong> s/d <strong><?= e($sampai) ?></strong>
+            <?= e(APP_SCHOOL_NAME) ?> • Periode: <strong><?= e($dari) ?></strong> s/d <strong><?= e($sampai) ?></strong>
         </p>
     </div>
 
@@ -167,7 +167,7 @@ $transactions = $stmtList->fetchAll();
 
     <div style="display:flex;justify-content:space-between;margin-top:36px;padding-top:16px;flex-wrap:wrap;gap:24px;">
         <div style="min-width:220px;text-align:center;">
-            <p style="margin-bottom:58px;">Mengetahui,<br><strong>Kepala Sekolah SMKS Kristen 1 Tomohon</strong></p>
+            <p style="margin-bottom:58px;">Mengetahui,<br><strong>Kepala Sekolah <?= e(APP_SCHOOL_NAME) ?></strong></p>
             <p style="border-top:1px solid #333;padding-top:6px;margin:0;">( _________________________ )</p>
         </div>
         <div style="min-width:220px;text-align:center;">

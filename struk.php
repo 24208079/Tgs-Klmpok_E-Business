@@ -3,6 +3,12 @@ require_once __DIR__ . '/includes/init.php';
 require_login('login.php');
 
 $orderId = (int) ($_GET['order_id'] ?? 0);
+if ($orderId <= 0) {
+    set_flash('error', 'Struk pesanan tidak ditemukan.');
+    header('Location: riwayat-pesanan.php');
+    exit;
+}
+
 $stmt = $pdo->prepare("
     SELECT o.*, u.nama AS nama_pembeli, p.metode, p.status AS payment_status, p.tanggal_bayar
     FROM orders o
@@ -14,9 +20,15 @@ $stmt = $pdo->prepare("
 $stmt->execute([$orderId]);
 $order = $stmt->fetch();
 
-if (!$order || ((int) $order['user_id'] !== (int) $_SESSION['user_id'] && !is_admin())) {
-    set_flash('error', 'Struk tidak ditemukan atau akses ditolak.');
-    header('Location: index.php');
+if (!$order) {
+    set_flash('error', 'Struk pesanan tidak ditemukan.');
+    header('Location: riwayat-pesanan.php');
+    exit;
+}
+
+if ((int) $order['user_id'] !== (int) $_SESSION['user_id'] && !is_admin()) {
+    set_flash('error', 'Akses ditolak. Anda tidak memiliki izin melihat struk pesanan milik akun lain.');
+    header('Location: riwayat-pesanan.php');
     exit;
 }
 
@@ -35,7 +47,7 @@ require_once __DIR__ . '/includes/header.php';
 
 <div class="card" style="max-width:560px;margin:0 auto;">
     <div style="text-align:center;border-bottom:2px dashed var(--border);padding-bottom:14px;margin-bottom:16px;">
-        <h2 style="margin:0;color:var(--primary);">Koperasi Sekolah SMKS Kristen 1 Tomohon</h2>
+        <h2 style="margin:0;color:var(--primary);">Koperasi Sekolah <?= e(APP_SCHOOL_NAME) ?></h2>
         <small style="color:var(--muted);">Struk Transaksi Simulasi E-Business</small>
     </div>
 

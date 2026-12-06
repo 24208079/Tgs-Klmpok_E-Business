@@ -36,7 +36,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (empty($errors)) {
-        $cek = $pdo->prepare("SELECT id FROM users WHERE username = ? LIMIT 1");
+        $cek = $pdo->prepare("SELECT id FROM users WHERE LOWER(username) = LOWER(?) LIMIT 1");
         $cek->execute([$username]);
         if ($cek->fetch()) {
             $errors[] = 'Username sudah digunakan. Silakan pilih username lain.';
@@ -52,15 +52,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $_SESSION['role'] = 'pembeli';
 
             set_flash('success', 'Pendaftaran akun simulasi berhasil. Selamat berbelanja!');
-            $redirect = !empty($_SESSION['after_login_redirect']) ? ltrim($_SESSION['after_login_redirect'], './') : 'index.php';
+            $allowedRedirects = ['index.php', 'produk.php', 'keranjang.php', 'checkout.php', 'riwayat-pesanan.php'];
+            $rawRedirect = is_string($_SESSION['after_login_redirect'] ?? null) ? ltrim(trim($_SESSION['after_login_redirect']), './') : '';
             unset($_SESSION['after_login_redirect']);
+            $redirect = in_array($rawRedirect, $allowedRedirects, true) ? $rawRedirect : 'index.php';
+            if ($redirect === 'checkout.php' && empty($_SESSION['cart'])) {
+                $redirect = 'index.php';
+            }
             header('Location: ' . BASE_URL . '/' . $redirect);
             exit;
         }
     }
 }
 
-$pageTitle = 'Daftar Akun Pembeli - Koperasi SMKS Kristen 1 Tomohon';
+$pageTitle = 'Daftar Akun Pembeli - Koperasi ' . APP_SCHOOL_NAME;
 require_once __DIR__ . '/includes/header.php';
 ?>
 

@@ -1,9 +1,8 @@
 <?php
 require_once __DIR__ . '/../includes/init.php';
-$pageTitle = 'Manajemen Transaksi & Kasir';
-require_once __DIR__ . '/../includes/admin-header.php';
+require_admin();
 
-// Proses aksi admin (update status atau catat transaksi kasir langsung)
+// Proses aksi admin (update status atau catat transaksi kasir langsung) sebelum output HTML
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
     $action = $_POST['action'] ?? '';
@@ -116,6 +115,9 @@ if (!empty($orders)) {
 }
 
 $availableProducts = $pdo->query("SELECT id, nama_produk, harga, stok FROM products WHERE stok > 0 ORDER BY nama_produk ASC")->fetchAll();
+
+$pageTitle = 'Manajemen Transaksi & Kasir';
+require_once __DIR__ . '/../includes/admin-header.php';
 ?>
 
 <div class="card" id="kasir" style="margin-bottom:24px;">

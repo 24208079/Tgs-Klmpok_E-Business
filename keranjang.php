@@ -44,7 +44,7 @@ if (!empty($cart)) {
     }
 }
 
-$pageTitle = 'Keranjang Belanja - Koperasi SMKS Kristen 1 Tomohon';
+$pageTitle = 'Keranjang Belanja - Koperasi ' . APP_SCHOOL_NAME;
 require_once __DIR__ . '/includes/header.php';
 ?>
 

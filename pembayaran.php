@@ -3,6 +3,11 @@ require_once __DIR__ . '/includes/init.php';
 require_login('login.php');
 
 $orderId = (int) ($_GET['order_id'] ?? 0);
+if ($orderId <= 0) {
+    set_flash('error', 'Pesanan tidak ditemukan.');
+    header('Location: riwayat-pesanan.php');
+    exit;
+}
 
 $stmt = $pdo->prepare("
     SELECT o.*, u.nama AS nama_pembeli, u.username,
@@ -23,8 +28,8 @@ if (!$order) {
 }
 
 if ((int) $order['user_id'] !== (int) $_SESSION['user_id'] && !is_admin()) {
-    set_flash('error', 'Anda tidak memiliki izin melihat pesanan ini.');
-    header('Location: index.php');
+    set_flash('error', 'Akses ditolak. Anda tidak memiliki izin melihat pesanan milik akun lain.');
+    header('Location: riwayat-pesanan.php');
     exit;
 }
 
@@ -41,7 +46,7 @@ $orderBadge = status_order_badge($order['status']);
 $payBadge = status_payment_badge($order['payment_status'] ?? 'menunggu');
 $kodeOrder = format_kode_order($orderId);
 
-$pageTitle = 'Pembayaran ' . $kodeOrder . ' - Koperasi SMKS Kristen 1 Tomohon';
+$pageTitle = 'Pembayaran ' . $kodeOrder . ' - Koperasi ' . APP_SCHOOL_NAME;
 require_once __DIR__ . '/includes/header.php';
 ?>
 
@@ -111,7 +116,7 @@ require_once __DIR__ . '/includes/header.php';
                 <div class="qris-box">
                     <span class="badge badge-info">SIMULASI QRIS PEMBAYARAN</span>
                     <h2 style="margin:10px 0 4px;">Scan QRIS Koperasi</h2>
-                    <small style="color:var(--muted);">Koperasi Sekolah SMKS Kristen 1 Tomohon</small>
+                    <small style="color:var(--muted);">Koperasi Sekolah <?= e(APP_SCHOOL_NAME) ?></small>
 
                     <div class="qris-svg">
                         <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-label="QR Code Simulasi">

@@ -8,6 +8,28 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 verify_csrf();
 
+function resolve_after_login_redirect(): string
+{
+    $allowedRedirects = ['index.php', 'produk.php', 'keranjang.php', 'checkout.php', 'riwayat-pesanan.php'];
+    $raw = $_SESSION['after_login_redirect'] ?? '';
+    unset($_SESSION['after_login_redirect']);
+
+    if (!is_string($raw) || $raw === '') {
+        return 'index.php';
+    }
+
+    $candidate = ltrim(trim($raw), './');
+    if (!in_array($candidate, $allowedRedirects, true)) {
+        return 'index.php';
+    }
+
+    if ($candidate === 'checkout.php' && empty($_SESSION['cart'])) {
+        return 'index.php';
+    }
+
+    return $candidate;
+}
+
 $action = $_POST['action'] ?? 'login';
 
 if ($action === 'demo_pembeli') {
@@ -30,8 +52,7 @@ if ($action === 'demo_pembeli') {
     $_SESSION['role'] = $demoUser['role'];
 
     set_flash('success', 'Berhasil masuk menggunakan Akun Demo Pembeli.');
-    $redirect = (!empty($_SESSION['after_login_redirect']) && !empty($_SESSION['cart'])) ? ltrim($_SESSION['after_login_redirect'], './') : 'index.php';
-    unset($_SESSION['after_login_redirect']);
+    $redirect = resolve_after_login_redirect();
     header('Location: ' . BASE_URL . '/' . $redirect);
     exit;
 }
@@ -69,7 +90,6 @@ if (in_array($user['role'], ['admin', 'petugas'], true)) {
     exit;
 }
 
-$redirect = (!empty($_SESSION['after_login_redirect']) && !empty($_SESSION['cart'])) ? ltrim($_SESSION['after_login_redirect'], './') : 'index.php';
-unset($_SESSION['after_login_redirect']);
+$redirect = resolve_after_login_redirect();
 header('Location: ' . BASE_URL . '/' . $redirect);
 exit;

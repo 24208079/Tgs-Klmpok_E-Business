@@ -36,11 +36,15 @@ if (($order['payment_status'] ?? 'menunggu') !== 'menunggu' || $order['status'] 
 }
 
 if ($action === 'bayar_berhasil') {
-    $targetOrderStatus = $order['metode'] === 'tunai' ? 'selesai' : 'diproses';
-    $res = sync_order_and_payment($pdo, $orderId, $targetOrderStatus, 'berhasil');
+    if (!is_admin()) {
+        $targetOrderStatus = 'diproses';
+    } else {
+        $targetOrderStatus = $order['metode'] === 'tunai' ? 'selesai' : 'diproses';
+    }
+    $res = sync_order_and_payment($pdo, $orderId, $targetOrderStatus, 'berhasil', true);
     set_flash($res['ok'] ? 'success' : 'error', $res['ok'] ? 'Pembayaran simulasi berhasil! Stok barang telah diperbarui otomatis.' : $res['message']);
 } elseif ($action === 'bayar_gagal') {
-    $res = sync_order_and_payment($pdo, $orderId, 'dibatalkan', 'gagal');
+    $res = sync_order_and_payment($pdo, $orderId, 'dibatalkan', 'gagal', true);
     set_flash($res['ok'] ? 'warning' : 'error', $res['ok'] ? 'Simulasi pembayaran ditandai gagal dan pesanan dibatalkan.' : $res['message']);
 } else {
     set_flash('error', 'Aksi pembayaran tidak dikenal.');
